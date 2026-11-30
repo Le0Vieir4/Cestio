@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "cestio",
+    "slug": "cestio",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "cestio",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "allowBackup": false,
+      "softwareKeyboardLayoutMode": "resize",
+      "predictiveBackGestureEnabled": true
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#244D3C"
+        }
+      ],
+      "expo-sqlite"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

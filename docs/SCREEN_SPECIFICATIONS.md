@@ -1,0 +1,31 @@
+# MVP screen specifications
+
+All layouts are proposed design specifications; high-fidelity prototypes and device validation remain pending release gates. Both light and dark themes are in MVP scope. Screen names in this document are English; quoted UI labels are pt-BR.
+
+| ID / screen | Layout and hierarchy | Actions / states |
+| --- | --- | --- |
+| S01 Home | Brand/header, monthly finalized spending, active lists, primary CTA, four tabs | “Nova lista”, open list; empty state; no duplicate settings entry |
+| S02 New list | Back, name, optional notes, reuse previous list | Create draft; validation; cancel with unsaved-input handling |
+| S03 Active list | Compact sticky cart summary, planned/remaining/projection, progress, All/Pending/Checked filters, pending-first rows, reachable add/finalize controls | Check, uncheck, edit, add, delete with confirmation, finalize; missing estimates, empty, write failure |
+| S04 Add product sheet | Search, matches, last confirmed price, register-new CTA | Select existing, duplicate warning, quantity/estimated price; empty catalog/results |
+| S05 Product registration | Name, purchase unit, optional brand/category/package pair | Save product and list item atomically when invoked from list; validation; cancel |
+| S06 Item editor | Product identity, clearly labeled planned or actual fields, unit price, subtotal | Save/cancel; explicit check for pending item; preserve planning when editing actuals |
+| S07 Catalog | Header, add, search, category filter if included, compact product rows | Open details, edit, archive; no history and empty states |
+| S08 Product details | Identity, packaging, last confirmed price and date if known | Edit or archive; no advanced analytics in MVP |
+| S09 Finalization | Cart total, planned difference, checked/pending count, unreviewed prices, effective date | Review/confirm prices, return to edit, confirm finalization; disable empty purchase per proposed rule |
+| S10 History | Month picker, total for effective date period, finalized purchase rows | Open details, duplicate; empty period |
+| S11 History details | Read-only totals, planned vs actual fields, pending items, effective date | Duplicate as draft; no edits to original |
+| S12 Settings | Backup, privacy/about, theme preference if shipped | Export/import; no account controls |
+| S13 Backup restore | File picker, validation results, record summary, replacement warning | Cancel/confirm; safety backup and atomic restore; invalid file leaves data untouched |
+
+## Navigation
+
+Four primary tabs: Início, Produtos, Histórico, Ajustes. Stack detail screens and bottom sheets preserve list context. Android back dismisses the active overlay first, then returns to the prior screen. No analytics tab in MVP. On successful finalization, open read-only history detail. Duplicating navigates to the new draft.
+
+## Active list priorities
+
+The main amount is “No carrinho”; it is an estimate of spending until purchase confirmation. The summary exposes “Planejado”, “Restante estimado” and “Projeção final”. Unknown estimated prices make relevant totals partial; show missing-price count. On smaller screens collapse secondary values into an accessible expandable area, keeping cart amount visible. Keep add and finalize reachable without covering the list or system insets. Use explicit edit affordance, not swipe-only gestures.
+
+## Prototype validation matrix
+
+Test new user with empty catalog; a typical 30+ item list; long names; missing prices; weight-based purchase; quantity different from plan; interrupted edits; pending items on finalization; offline restart; large font settings; one-handed use; both light and dark themes. Verify navigation and copy against BUSINESS_RULES.md and USER_FLOWS.md.

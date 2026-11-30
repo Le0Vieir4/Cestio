@@ -1,0 +1,166 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import test from 'node:test';
+
+import { initialSchema } from '../src/db/migrations.ts';
+import { parsePrice, parseQuantity, subtotalCents, summarize } from '../src/features/shopping/calculations.ts';
+import {
+  addProductToList, archiveProduct, confirmPrices, createList, createProduct, deleteList, duplicateList,
+  finalizeList, getActiveLists, getHistory, getItems, getLatestPrice, getList, getProducts,
+  MissingPriceError, registerAndAdd, saveItem, toggleItem,
+} from '../src/features/shopping/repository.ts';
+
+function database(path = ':memory:') {
+  const sqlite = new DatabaseSync(path);
+  sqlite.exec('PRAGMA foreign_keys = ON;');
+  sqlite.exec(initialSchema);
+  const db = {
+    async getFirstAsync(sql, ...values) { return sqlite.prepare(sql).get(...values) ?? null; },
+    async getAllAsync(sql, ...values) { return sqlite.prepare(sql).all(...values); },
+    async runAsync(sql, ...values) {
+      const result = sqlite.prepare(sql).run(...values);
+      return { changes: Number(result.changes) };
+    },
+    async withTransactionAsync(task) {
+      sqlite.exec('BEGIN');
+      try { await task(); sqlite.exec('COMMIT'); }
+      catch (error) { sqlite.exec('ROLLBACK'); throw error; }
+    },
+  };
+  return { sqlite, db };
+}
+
+test('fixed-precision quantities, half-up per-item rounding and partial totals', () => {
+  assert.equal(parseQuantity('0,333', 'kg'), 333);
+  assert.equal(parseQuantity('3', 'un'), 3000);
+  assert.throws(() => parseQuantity('0,5', 'un'));
+  assert.throws(() => parseQuantity('10000', 'kg'));
+  assert.equal(parsePrice(''), null);
+  assert.equal(parsePrice('0'), 0);
+  assert.equal(parsePrice('4,99'), 499);
+  assert.throws(() => parsePrice('4,999'));
+  assert.equal(subtotalCents(333, 1000), 333);
+  assert.equal(subtotalCents(1, 500), 1);
+  const totals = summarize([
+    { planned_quantity_milli: 2000, purchased_quantity_milli: 3000,
+      estimated_unit_price_cents: 500, actual_unit_price_cents: 400, is_purchased: 1 },
+    { planned_quantity_milli: 1000, purchased_quantity_milli: null,
+      estimated_unit_price_cents: null, actual_unit_price_cents: null, is_purchased: 0 },
+  ]);
+  assert.deepEqual(totals, { plannedCents: 1000, cartCents: 1200, remainingCents: 0,
+    projectedCents: 1200, missingPrices: 1, missingRemainingPrices: 1, checkedCount: 1, totalCount: 2 });
+  const checkedWithoutEstimate = summarize([{ planned_quantity_milli: 1000, purchased_quantity_milli: 1000,
+    estimated_unit_price_cents: null, actual_unit_price_cents: 500, is_purchased: 1 }]);
+  assert.equal(checkedWithoutEstimate.missingPrices, 1);
+  assert.equal(checkedWithoutEstimate.missingRemainingPrices, 0);
+  assert.equal(checkedWithoutEstimate.projectedCents, 500);
+});
+
+test('hybrid registration rolls back, checking preserves planning, and history stays read-only', async () => {
+  const { sqlite, db } = database();
+  try {
+    const listId = await createList(db, 'Mercado');
+    assert.match(listId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    await assert.rejects(registerAndAdd(db, listId, { name: 'Arroz', unit: 'un' }, '0,5', '5,00'));
+    assert.equal((await db.getFirstAsync('SELECT count(*) AS n FROM products')).n, 0);
+    await assert.rejects(registerAndAdd(db, 'missing-list', { name: 'Arroz', unit: 'un' }, '1', '5,00'), /não encontrada/);
+    assert.equal((await db.getFirstAsync('SELECT count(*) AS n FROM products')).n, 0);
+    const itemId = await registerAndAdd(db, listId, { name: 'Leite', unit: 'un' }, '2', '5,50');
+    const missingId = await registerAndAdd(db, listId, { name: 'Banana', unit: 'kg' }, '0,333', '');
+    assert.equal((await getItems(db, listId)).length, 2);
+    await assert.rejects(toggleItem(db, missingId), MissingPriceError);
+    await toggleItem(db, itemId);
+    assert.equal((await getList(db, listId)).status, 'in_progress');
+    assert.equal((await getItems(db, listId)).find((i) => i.id === itemId).is_actual_price_confirmed, 0);
+    await saveItem(db, itemId, { plannedQuantity: '2', estimatedPrice: '5,50', actualQuantity: '3', actualPrice: '4,99' });
+    const purchased = (await getItems(db, listId)).find((i) => i.id === itemId);
+    assert.equal(purchased.planned_quantity_milli, 2000);
+    assert.equal(purchased.purchased_quantity_milli, 3000);
+    assert.equal(summarize(await getItems(db, listId)).cartCents, 1497);
+    await toggleItem(db, itemId);
+    assert.equal(summarize(await getItems(db, listId)).cartCents, 0);
+    await toggleItem(db, itemId);
+    assert.equal((await getItems(db, listId)).find((i) => i.id === itemId).actual_unit_price_cents, 499);
+    await finalizeList(db, listId, '2026-11-29');
+    assert.equal((await getHistory(db, '2026-11')).length, 1);
+    assert.equal((await getLatestPrice(db, purchased.product_id)).price, 499);
+    await assert.rejects(toggleItem(db, itemId), /finalizada/);
+    await assert.rejects(deleteList(db, listId), /excluída/);
+    const copyId = await duplicateList(db, listId);
+    const copy = await getItems(db, copyId);
+    assert.equal((await getList(db, copyId)).status, 'draft');
+    assert.equal(copy.find((i) => i.product_id === purchased.product_id).estimated_unit_price_cents, 499);
+    assert.equal(copy.filter((i) => i.is_purchased).length, 0);
+  } finally { sqlite.close(); }
+});
+
+test('unreviewed copied prices block finalization; bulk review and pending items are allowed', async () => {
+  const { sqlite, db } = database();
+  try {
+    const listId = await createList(db, 'Semana');
+    const productId = await createProduct(db, { name: 'Café', unit: 'un' });
+    const itemId = await addProductToList(db, listId, productId, '1', '10,00');
+    await registerAndAdd(db, listId, { name: 'Açúcar', unit: 'un' }, '1', '');
+    await assert.rejects(finalizeList(db, listId), /ao menos um item/);
+    await toggleItem(db, itemId);
+    await assert.rejects(finalizeList(db, listId), /Revise/);
+    await confirmPrices(db, listId);
+    await finalizeList(db, listId, '2026-11-30');
+    const items = await getItems(db, listId);
+    assert.equal(summarize(items).cartCents, 1000);
+    assert.equal(summarize(items).missingPrices, 1);
+    assert.equal((await getActiveLists(db)).length, 0);
+    await assert.rejects(addProductToList(db, listId, productId, '1', '1'), /finalizadas/);
+  } finally { sqlite.close(); }
+});
+
+test('saving a copied estimate without review does not silently confirm it', async () => {
+  const { sqlite, db } = database();
+  try {
+    const listId = await createList(db, 'Teste');
+    const itemId = await registerAndAdd(db, listId, { name: 'Feijão', unit: 'un' }, '1', '8,00');
+    await saveItem(db, itemId, { plannedQuantity: '1', estimatedPrice: '8,00',
+      actualQuantity: '1', actualPrice: '8,00', check: true, confirmPrice: false });
+    assert.equal((await getItems(db, listId))[0].is_actual_price_confirmed, 0);
+    await assert.rejects(finalizeList(db, listId), /Revise/);
+    await saveItem(db, itemId, { plannedQuantity: '1', estimatedPrice: '8,00',
+      actualQuantity: '1', actualPrice: '8,00', confirmPrice: true });
+    assert.equal((await getItems(db, listId))[0].is_actual_price_confirmed, 1);
+  } finally { sqlite.close(); }
+});
+
+test('confirmed changes survive closing and reopening the local SQLite file', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'cestio-shopping-'));
+  const path = join(directory, 'shopping.db');
+  try {
+    const first = database(path);
+    const listId = await createList(first.db, 'Compra offline');
+    const itemId = await registerAndAdd(first.db, listId, { name: 'Banana', unit: 'kg' }, '0,333', '10,00');
+    await toggleItem(first.db, itemId);
+    first.sqlite.close();
+
+    const reopened = new DatabaseSync(path);
+    const rows = reopened.prepare('SELECT * FROM shopping_list_items WHERE shopping_list_id = ?').all(listId);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].purchased_quantity_milli, 333);
+    assert.equal(summarize(rows).cartCents, 333);
+    reopened.close();
+  } finally { rmSync(directory, { recursive: true, force: true }); }
+});
+
+test('archiving excludes a product from the catalog and blocks duplication without changing history', async () => {
+  const { sqlite, db } = database();
+  try {
+    const id = await createList(db, 'Semana');
+    const itemId = await registerAndAdd(db, id, { name: 'Arroz', unit: 'un' }, '1', '7,00');
+    const productId = (await getItems(db, id))[0].product_id;
+    await archiveProduct(db, productId);
+    assert.equal((await getProducts(db)).length, 0);
+    await assert.rejects(duplicateList(db, id), /Reative Arroz/);
+    assert.equal((await getItems(db, id))[0].id, itemId);
+    assert.equal((await getActiveLists(db)).length, 1);
+  } finally { sqlite.close(); }
+});

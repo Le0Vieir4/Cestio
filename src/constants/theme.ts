@@ -1,0 +1,55 @@
+export const Colors = {
+  light: {
+    canvas: '#F5F7F2',
+    surface: '#FFFFFF',
+    surfaceSubtle: '#E4E9E1',
+    textPrimary: '#19241E',
+    textSecondary: '#52665B',
+    borderSubtle: '#DFE5DD',
+    borderStrong: '#74867A',
+    actionPrimary: '#244D3C',
+    onActionPrimary: '#FFFFFF',
+    financialSurface: '#244D3C',
+    onFinancialSurface: '#FFFFFF',
+    financialSecondary: '#C7E7A0',
+    success: '#15803D',
+    warning: '#B45309',
+    error: '#DC2626',
+    focus: '#244D3C',
+  },
+  dark: {
+    canvas: '#121A15',
+    surface: '#202D25',
+    surfaceSubtle: '#29382F',
+    textPrimary: '#F5F7F2',
+    textSecondary: '#A7B5AA',
+    borderSubtle: '#36463B',
+    borderStrong: '#84988A',
+    actionPrimary: '#C7E7A0',
+    onActionPrimary: '#19241E',
+    financialSurface: '#244D3C',
+    onFinancialSurface: '#FFFFFF',
+    financialSecondary: '#C7E7A0',
+    success: '#86EFAC',
+    warning: '#FCD34D',
+    error: '#FCA5A5',
+    focus: '#C7E7A0',
+  },
+} as const;
+
+export const Spacing = {
+  one: 4,
+  two: 8,
+  three: 12,
+  four: 16,
+  five: 20,
+  six: 24,
+  eight: 32,
+} as const;
+
+export const Typography = {
+  screenHeading: { fontSize: 28, lineHeight: 36, fontWeight: '700' },
+  sectionHeading: { fontSize: 22, lineHeight: 28, fontWeight: '600' },
+  body: { fontSize: 16, lineHeight: 24, fontWeight: '400' },
+  label: { fontSize: 14, lineHeight: 20, fontWeight: '500' },
+} as const;
