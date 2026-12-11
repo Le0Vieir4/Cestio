@@ -1,45 +1,69 @@
-# Cestio — Project documentation
+# Cestio
 
-Product specification and implementation baseline. Cestio is an Android shopping management application built with React Native and Expo, intended for Google Play distribution. Incremental implementation is authorized; the existing Expo SDK 58 starter is a candidate foundation, not an implemented MVP.
+**Your shopping list, your cart total, and your purchase history in one place.**
 
-## Download the Android APK
+Cestio is an Android shopping companion for everyday grocery trips in Brazil. Plan what you need before leaving home, check items as you shop, correct the quantities and prices you actually paid, and keep a record you can reuse next time. The app is in Brazilian Portuguese, uses BRL, and keeps its shopping data on your device.
 
-[Download Cestio 1.0.0 preview APK](https://expo.dev/artifacts/eas/ucwWbc9m6WNKHqk8q-5_M_AXZ29etok_y9BEj550FKw.apk) (internal-test build 1, Android).
+[Download the Android preview APK](https://expo.dev/artifacts/eas/ucwWbc9m6WNKHqk8q-5_M_AXZ29etok_y9BEj550FKw.apk) · [See the roadmap](docs/ROADMAP.md)
 
-This APK was built on December 1, 2026 from commit `011c80433b39017d1f27b056a3fb99594ca3eed9`. It is a prototype and does **not** include the later, uncommitted fixes described below. EAS lists the download artifact as expiring on **December 15, 2026 at 21:56 UTC**. For build details or a newer artifact, see the [EAS build page](https://expo.dev/accounts/le0_vi4ira/projects/cestio/builds/eb7576b7-af8e-43ff-a1bd-41d7bf9feb3e). Install the APK on an Android device after allowing installation from your chosen download source; no Expo Go is required for this build.
+## Shop with a clearer picture
 
-## Product and engineering
+- **Plan ahead.** Create and edit multiple lists, add products from a searchable catalog, or register a new product directly from a list.
+- **Keep the cart in view.** Check or uncheck items with one tap. The cart amount stays visible as you scroll, alongside planned, remaining, and projected totals in the list.
+- **Record what happened.** Planned and purchased quantities and prices stay separate. You can correct the actual values without changing the original plan.
+- **Know what is missing.** An unknown price is shown as unknown, not as R$ 0,00. Estimates with missing prices are labeled as partial.
+- **Finish and reuse.** Review a purchase, confirm copied prices, browse read-only history by month, and duplicate a list as a new draft.
+- **Use it in your preferred theme.** Cestio follows the Android light or dark appearance setting.
 
-- [PRD](docs/PRD.md): product scope and requirements.
-- [Business rules](docs/BUSINESS_RULES.md): behavior and calculations.
-- [Data model](docs/DATA_MODEL.md): entities and integrity.
-- [User flows](docs/USER_FLOWS.md): navigation and interaction.
-- [Architecture](docs/ARCHITECTURE.md): technical boundaries.
-- [Technology stack](docs/TECH_STACK.md): proposed native stack and dependency policy.
-- [Agent tooling](docs/AGENT_TOOLING.md): skills and Android validation tools.
-- [Roadmap](docs/ROADMAP.md): milestones and acceptance tests.
-- [Prototype validation](docs/PROTOTYPE_VALIDATION.md): physical Android walkthrough, findings and remaining checks.
+### A typical shopping trip
 
-## Brand and design
+1. Create a list and add products with planned quantities and optional estimated prices.
+2. At the store, mark items as they go into the cart. Enter a price before checking an item whose price is unknown.
+3. Adjust purchased quantities or prices when they differ from the plan. The cart total reflects checked items only.
+4. Review and finalize the purchase. Pending items remain visible in history but do not count as spending.
+5. Duplicate the list for another trip without changing the finalized purchase.
 
-- [Brand guidelines](docs/BRAND_GUIDELINES.md): identity, positioning and logo concept.
-- [Design system](docs/DESIGN_SYSTEM.md): tokens, typography and accessibility.
-- [Components](docs/COMPONENTS.md): reusable component contracts.
-- [Screen specifications](docs/SCREEN_SPECIFICATIONS.md): layouts, actions and states.
-- [UX guidelines](docs/UX_GUIDELINES.md): interaction and usability.
-- [Design context](DESIGN.md): instructions for design agents, including Impeccable if available.
-- [Product context](PRODUCT.md): confirmed users, operating context and product boundaries for design work.
-- [Logo concept](assets/brand/logo-concept.png): raster reference, not a production asset.
-- [AGENTS](AGENTS.md): repository-wide agent instructions.
+## Download and install
 
-## Decision status
+**[Download Cestio 1.0.0 for Android (preview APK)](https://expo.dev/artifacts/eas/ucwWbc9m6WNKHqk8q-5_M_AXZ29etok_y9BEj550FKw.apk)**
 
-Confirmed by the user: Cestio name, Organic Minimalism direction, React Native/Expo, Android/Google Play, hybrid catalog, separate planned and actual quantities, quick checking with optional editing, English documentation, and the business and backup decisions in BUSINESS_RULES.md and DATA_MODEL.md. The UI is pt-BR and BRL. Offline-first SQLite without a backend or authentication is the MVP architecture. Basic list filters, a simple monthly total and both light and dark themes are in the MVP. pnpm and the existing SDK 58 scaffold are approved as a candidate foundation; supplementary libraries require compatibility validation. The basket/checkmark logo concept, Manrope and token values are design baselines pending asset and device review; the tagline is optional. Trademark availability has not been checked.
+Open the downloaded APK on an Android device and, if prompted, allow installation from your download source. This is a standalone internal-test build; Expo Go is not needed to install it.
 
-Project documentation, code identifiers and comments use English; user-facing strings use pt-BR. The repository began with an Expo starter; its sample screens and web configuration have been removed. The user waived the former pre-code prototype and asset gate, but prototypes, accessibility and production assets must be reviewed before release.
+The linked APK is **build 1 from December 1, 2026** ([build details](https://expo.dev/accounts/le0_vi4ira/projects/cestio/builds/eb7576b7-af8e-43ff-a1bd-41d7bf9feb3e), source commit `011c804`). It predates the latest cart-summary, duplicate-add, and catalog/history fixes in this repository. EAS lists this artifact as expiring **December 15, 2026 at 21:56 UTC**; the direct download will need to be replaced with a newer build after that date.
 
-## Implementation status
+## Local-first by design
 
-The app now has a functional shopping vertical slice on four pt-BR native tabs with semantic light/dark tokens and a SQLite v1 migration. Users can create, edit, delete and duplicate active lists; register or reuse catalog products; enter planned and actual quantities/prices; check, uncheck and edit items; review and finalize a purchase; and browse immutable monthly history. Totals use fixed-precision quantities and per-item cent rounding. Android automatic app-data backup is disabled. Backup import/export, product identity editing and archived-product reactivation are not part of this prototype yet; the settings screen says so. A physical Android Expo Go validation pass covered a 30-item list, calculations, completion with a pending item, duplication, themes, font scaling and recovery after an airplane-mode restart; it found that the cart total scrolls out of view on long lists. Type-checking, lint, 14 persistence/calculation tests and Expo dependency checks passed in that pass. Earlier Expo Doctor and Android bundle export checks passed. A native development build, human-assisted accessibility and one-handed testing, and release review remain pending; see the validation report.
+Shopping lists, products, and completed purchases are stored in SQLite on the device. The core shopping workflow is designed to work without an account or a network connection. Money is calculated in cents, quantities use fixed precision, and each item's subtotal is rounded before totals are added. Completed purchases are read-only.
 
-The follow-up implementation places a compact cart amount above the scrolling item list, adds an explicit planned-quantity increase when adding an existing product, and uses virtualized catalog/history rows with batched local queries. The incomplete onboarding branch and invalid SQLite V2 proposal were removed; the database remains at v1. A connected Android Expo Go pass confirmed the cart amount while scrolling and after a reversible check/uncheck, the duplicate-add dialog, catalog search, monthly history and Back navigation. Native development-build and human-assisted accessibility validation remain pending; see the prototype report.
+Manual backup and restoration are **not yet available** in the preview. Android automatic app-data backup is disabled, so uninstalling the app can remove local records. Cestio does not use a backend or synchronization in this version.
+
+## Release status
+
+**Internal preview — not a Google Play production release.** The shopping workflow has been exercised on a physical Android phone, including a 30-item list, theme and text-size checks, and recovery after an Expo Go restart without internet. The follow-up cart and navigation changes were also checked on-device. A native development-build pass, full accessibility and one-handed review, backup/restore, complete product editing, and production assets remain on the [roadmap](docs/ROADMAP.md). See the [validation report](docs/PROTOTYPE_VALIDATION.md) for evidence and limitations.
+
+## Develop locally
+
+Cestio uses React Native, Expo SDK 58, Expo Router, TypeScript, pnpm, and Expo SQLite. To run it with Expo Go on a locally connected Android device:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm expo start --go --localhost --port 8081 --clear
+```
+
+To run the available code checks:
+
+```sh
+pnpm test:db
+pnpm exec tsc --noEmit --incremental false
+pnpm lint
+```
+
+## Project documentation
+
+- [Product requirements](docs/PRD.md), [business rules](docs/BUSINESS_RULES.md), [data model](docs/DATA_MODEL.md), and [user flows](docs/USER_FLOWS.md)
+- [Architecture](docs/ARCHITECTURE.md), [technology stack](docs/TECH_STACK.md), and [roadmap](docs/ROADMAP.md)
+- [Design system](docs/DESIGN_SYSTEM.md), [screen specifications](docs/SCREEN_SPECIFICATIONS.md), and [UX guidelines](docs/UX_GUIDELINES.md)
+- [Brand guidelines](docs/BRAND_GUIDELINES.md), [component contracts](docs/COMPONENTS.md), and [prototype validation](docs/PROTOTYPE_VALIDATION.md)
+- [Product context](PRODUCT.md), [design context](DESIGN.md), [agent tooling](docs/AGENT_TOOLING.md), and [repository instructions](AGENTS.md)
+
+Project documentation and code use English; the app interface uses pt-BR. The logo in `assets/brand/` is a concept reference, not a production asset.
