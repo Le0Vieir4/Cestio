@@ -1,4 +1,4 @@
-# Cestio
+# Cest.io
 
 **Your shopping list, your cart total, and your purchase history in one place.**
 
