@@ -32,7 +32,7 @@ The name Cestio and Organic Minimalism direction are approved. The voice is plai
 
 ## Evidence on Hand
 
-The PRD, business rules, data model, user flows, architecture, roadmap and design specifications in `docs/` define the product. The repository has an Expo starter, not an implemented shopping flow. High-fidelity prototypes, production vector logo assets, representative usability testing and Android accessibility validation are pending; no product performance or savings claims have been established.
+The PRD, business rules, data model, user flows, architecture, roadmap and design specifications in `docs/` define the product. A functional shopping prototype runs in Expo Go on Android; the device walkthrough and remaining findings are in `docs/PROTOTYPE_VALIDATION.md`. High-fidelity prototypes, production vector logo assets, representative usability testing, native development-build and full Android accessibility validation are pending; no product performance or savings claims have been established.
 
 ## Product Principles
 

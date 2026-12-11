@@ -2,7 +2,7 @@
 
 ## Navigation
 
-Four tabs: Home, Products, History, Settings. Detail screens use stack navigation; quick addition and editing use bottom sheets. The MVP includes a simple finalized monthly total, not analytics or comparisons. Screen names here are English documentation labels; the app remains localized to pt-BR in both light and dark themes.
+Four tabs: Home, Products, History, Settings. Detail screens use stack navigation; quick addition and editing use bottom sheets. The MVP includes a simple finalized monthly total, not analytics or comparisons. Screen names here are English documentation labels; the app remains localized to pt-BR in both light and dark themes. Android system Back and the header arrow return from a detail to its logical parent. From a tab root, system Back returns to the previously visited tab; when no previous destination exists, ask for confirmation before exiting. Dismiss the keyboard or an active dialog first.
 
 | Screen | Content and actions | Destination |
 | --- | --- | --- |

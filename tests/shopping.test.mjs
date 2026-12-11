@@ -9,7 +9,8 @@ import { initialSchema } from '../src/db/migrations.ts';
 import { parsePrice, parseQuantity, subtotalCents, summarize } from '../src/features/shopping/calculations.ts';
 import {
   addProductToList, archiveProduct, confirmPrices, createList, createProduct, deleteList, duplicateList,
-  finalizeList, getActiveLists, getHistory, getItems, getLatestPrice, getList, getProducts,
+  finalizeList, getActiveLists, getCatalogProducts, getHistory, getItemForProduct, getItems,
+  getLatestPrice, getList, getMonthlyCartTotals, getProducts, increasePlannedQuantity,
   MissingPriceError, registerAndAdd, saveItem, toggleItem,
 } from '../src/features/shopping/repository.ts';
 
@@ -87,6 +88,12 @@ test('hybrid registration rolls back, checking preserves planning, and history s
     await finalizeList(db, listId, '2026-11-29');
     assert.equal((await getHistory(db, '2026-11')).length, 1);
     assert.equal((await getLatestPrice(db, purchased.product_id)).price, 499);
+    assert.equal((await getMonthlyCartTotals(db, '2026-11')).get(listId), 1497);
+    assert.equal((await getMonthlyCartTotals(db, '2026-12')).size, 0);
+    const catalog = await getCatalogProducts(db, 'Leit');
+    assert.equal(catalog.length, 1);
+    assert.equal(catalog[0].latest_price_cents, 499);
+    assert.equal(catalog[0].latest_price_date, '2026-11-29');
     await assert.rejects(toggleItem(db, itemId), /finalizada/);
     await assert.rejects(deleteList(db, listId), /excluída/);
     const copyId = await duplicateList(db, listId);
@@ -162,5 +169,58 @@ test('archiving excludes a product from the catalog and blocks duplication witho
     await assert.rejects(duplicateList(db, id), /Reative Arroz/);
     assert.equal((await getItems(db, id))[0].id, itemId);
     assert.equal((await getActiveLists(db)).length, 1);
+  } finally { sqlite.close(); }
+});
+
+test('duplicate add increases planning atomically without changing actual values or finalized history', async () => {
+  const { sqlite, db } = database();
+  try {
+    const listId = await createList(db, 'Semana');
+    const productId = await createProduct(db, { name: 'Arroz', unit: 'un' });
+    const itemId = await addProductToList(db, listId, productId, '2', '5,00');
+    assert.equal((await getItemForProduct(db, listId, productId)).id, itemId);
+    await toggleItem(db, itemId);
+    await increasePlannedQuantity(db, itemId, '3');
+    const item = (await getItems(db, listId))[0];
+    assert.equal(item.planned_quantity_milli, 5000);
+    assert.equal(item.purchased_quantity_milli, 2000);
+    assert.equal(item.estimated_unit_price_cents, 500);
+    assert.equal(item.actual_unit_price_cents, 500);
+    assert.deepEqual([summarize([item]).plannedCents, summarize([item]).cartCents], [2500, 1000]);
+    await assert.rejects(increasePlannedQuantity(db, itemId, '9995'), /limite/);
+    assert.equal((await getItems(db, listId))[0].planned_quantity_milli, 5000);
+    await confirmPrices(db, listId);
+    await finalizeList(db, listId, '2026-11-29');
+    await assert.rejects(increasePlannedQuantity(db, itemId, '1'), /limite ou o estado/);
+    assert.equal((await getItems(db, listId))[0].planned_quantity_milli, 5000);
+  } finally { sqlite.close(); }
+});
+
+test('catalog price ranking uses purchase date while monthly totals round each checked item', async () => {
+  const { sqlite, db } = database();
+  try {
+    const productId = await createProduct(db, { name: 'Café % especial', unit: 'kg' });
+    const secondProductId = await createProduct(db, { name: 'Leite', unit: 'kg' });
+    const december = await createList(db, 'Dezembro');
+    const decemberItem = await addProductToList(db, december, productId, '0,5', '10,00');
+    await toggleItem(db, decemberItem);
+    await confirmPrices(db, december);
+    await finalizeList(db, december, '2026-12-01');
+
+    const november = await createList(db, 'Novembro');
+    const first = await addProductToList(db, november, productId, '0,5', '0,01');
+    const second = await addProductToList(db, november, secondProductId, '0,5', '0,01');
+    await toggleItem(db, first);
+    await toggleItem(db, second);
+    await confirmPrices(db, november);
+    await finalizeList(db, november, '2026-11-30');
+
+    assert.equal((await getMonthlyCartTotals(db, '2026-11')).get(november), 2);
+    assert.equal((await getMonthlyCartTotals(db, '2026-12')).get(december), 500);
+    const catalog = await getCatalogProducts(db, '%');
+    assert.equal(catalog.length, 1);
+    assert.equal(catalog[0].id, productId);
+    assert.equal(catalog[0].latest_price_cents, 1000);
+    assert.equal(catalog[0].latest_price_date, '2026-12-01');
   } finally { sqlite.close(); }
 });

@@ -63,21 +63,26 @@ export default function ListScreen() {
 
   return <View style={{ flex: 1, backgroundColor: colors.canvas }}>
     <Stack.Screen options={{ title: list.name }} />
+    <View style={{ paddingHorizontal: Spacing.five, paddingVertical: Spacing.two,
+      backgroundColor: colors.financialSurface, gap: Spacing.one }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center',
+        justifyContent: 'space-between', columnGap: Spacing.four }}>
+        <Text style={{ ...Typography.label, color: colors.onFinancialSurface }}>No carrinho</Text>
+        <Text selectable accessibilityLabel={`No carrinho ${formatMoney(totals.cartCents)}`}
+          accessibilityLiveRegion="polite" style={{ ...Typography.screenHeading,
+            color: colors.onFinancialSurface, fontVariant: ['tabular-nums'] }}>
+          {formatMoney(totals.cartCents)}
+        </Text>
+      </View>
+      <Text style={{ ...Typography.label, color: colors.financialSecondary }}>
+        {totals.checkedCount} de {totals.totalCount} {totals.totalCount === 1 ? 'item marcado' : 'itens marcados'}
+      </Text>
+    </View>
     <FlatList data={visible} keyExtractor={(item) => item.id}
       contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{ paddingBottom: Spacing.eight }}
+      style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: Spacing.eight }}
       ListHeaderComponent={<View style={{ gap: Spacing.four, padding: Spacing.five,
         backgroundColor: colors.canvas }}>
-        <View style={{ backgroundColor: colors.financialSurface, padding: Spacing.five, borderRadius: 16,
-          borderCurve: 'continuous', gap: Spacing.two }}>
-          <Text style={{ ...Typography.label, color: colors.onFinancialSurface }}>No carrinho</Text>
-          <Text selectable accessibilityLabel={`No carrinho ${formatMoney(totals.cartCents)}`}
-            style={{ color: colors.onFinancialSurface, fontSize: 36, lineHeight: 44,
-              fontWeight: '700', fontVariant: ['tabular-nums'] }}>{formatMoney(totals.cartCents)}</Text>
-          <Text style={{ ...Typography.label, color: colors.financialSecondary }}>
-            {totals.checkedCount} de {totals.totalCount} {totals.totalCount === 1 ? 'item marcado' : 'itens marcados'}
-          </Text>
-        </View>
         <View style={{ gap: Spacing.one }}>
           <Body>Planejado: {formatMoney(totals.plannedCents)}{totals.missingPrices ? ' (parcial)' : ''}</Body>
           <Body>Restante estimado: {formatMoney(totals.remainingCents)}{totals.missingRemainingPrices ? ' (parcial)' : ''}</Body>

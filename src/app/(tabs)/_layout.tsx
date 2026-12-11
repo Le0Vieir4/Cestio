@@ -6,7 +6,7 @@ export default function TabsLayout() {
   const colors = useTheme();
 
   return (
-    <NativeTabs backgroundColor={colors.surface} tintColor={colors.actionPrimary}
+    <NativeTabs backBehavior="history" backgroundColor={colors.surface} tintColor={colors.actionPrimary}
       indicatorColor={colors.surfaceSubtle}>
       <NativeTabs.Trigger name="(home)">
         <NativeTabs.Trigger.Label>Início</NativeTabs.Trigger.Label>

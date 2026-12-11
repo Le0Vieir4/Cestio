@@ -9,7 +9,8 @@
     "android": {
       "allowBackup": false,
       "softwareKeyboardLayoutMode": "resize",
-      "predictiveBackGestureEnabled": true
+      "predictiveBackGestureEnabled": true,
+      "package": "com.le0_vi4ira.cestio"
     },
     "plugins": [
       "expo-router",
@@ -24,6 +25,16 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "4db06cb0-bbf1-45b6-91da-ffe1f102cb26"
+      }
     }
   }
 }

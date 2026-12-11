@@ -1,13 +1,13 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 
 import { ActionButton, Body, Choices, Divider, ErrorMessage, Field, Heading, Screen, Section } from '@/components/shopping-ui';
 import { Spacing, Typography } from '@/constants/theme';
-import { formatMoney, priceInput, type PurchaseUnit } from '@/features/shopping/calculations';
-import { addProductToList, getItems, getLatestPrice, getProducts, registerAndAdd,
-  type Product } from '@/features/shopping/repository';
+import { formatMoney, formatQuantity, parseQuantity, priceInput, type PurchaseUnit } from '@/features/shopping/calculations';
+import { addProductToList, getItemForProduct, getLatestPrice, getProducts, increasePlannedQuantity, registerAndAdd,
+  type Product, type ShoppingItem } from '@/features/shopping/repository';
 import { useShoppingData } from '@/features/shopping/use-shopping-data';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -54,20 +54,43 @@ export default function AddItemScreen() {
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Não foi possível buscar o último preço.'); }
   }
 
+  function offerIncrease(existing: ShoppingItem, product: Product) {
+    const additional = formatQuantity(parseQuantity(quantity, existing.snapshot_purchase_unit), existing.snapshot_purchase_unit);
+    Alert.alert('Produto já está na lista',
+      `${product.name} já foi adicionado. Somar ${additional} ao planejado? O preço estimado atual será mantido.`, [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Editar item', onPress: () => router.replace({ pathname: '/item/[id]', params: { id: existing.id } }) },
+        { text: 'Somar quantidade', onPress: () => {
+          setBusy(true);
+          void increasePlannedQuantity(db, existing.id, quantity).then(() => router.back())
+            .catch((cause) => setError(cause instanceof Error ? cause.message : 'Não foi possível somar a quantidade.'))
+            .finally(() => setBusy(false));
+        } },
+      ]);
+  }
+
   async function save() {
     setBusy(true);
     setError('');
     try {
-      if (selected) await addProductToList(db, listId, selected.id, quantity, price);
+      if (selected) {
+        const existing = await getItemForProduct(db, listId, selected.id);
+        if (existing) {
+          offerIncrease(existing, selected);
+          return;
+        }
+        await addProductToList(db, listId, selected.id, quantity, price);
+      }
       else if (registerNew) await registerAndAdd(db, listId, { name, brand, category, unit }, quantity, price);
       else throw new Error('Selecione um produto ou cadastre um novo.');
       router.back();
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : 'Não foi possível adicionar o produto.';
       if (selected && message.includes('UNIQUE constraint failed')) {
-        const existing = (await getItems(db, listId)).find((item) => item.product_id === selected.id);
+        const existing = await getItemForProduct(db, listId, selected.id);
         if (existing) {
-          router.replace({ pathname: '/item/[id]', params: { id: existing.id } });
+          try { offerIncrease(existing, selected); }
+          catch (validation) { setError(validation instanceof Error ? validation.message : 'Quantidade inválida.'); }
           return;
         }
       }

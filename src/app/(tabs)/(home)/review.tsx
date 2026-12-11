@@ -51,7 +51,7 @@ export default function ReviewScreen() {
       <Body>Planejado: {formatMoney(totals.plannedCents)}{totals.missingPrices ? ' (parcial)' : ''}</Body>
       <Body>Diferença: {formatMoney(totals.cartCents - totals.plannedCents)}{totals.missingPrices ? ' (parcial)' : ''}</Body>
       <Body muted>{`${totals.checkedCount} ${totals.checkedCount === 1 ? 'marcado' : 'marcados'} · ${pending} ${pending === 1 ? 'pendente' : 'pendentes'} · ${unreviewed} ${unreviewed === 1 ? 'preço' : 'preços'} a revisar`}</Body>
-      {totals.missingPrices > 0 && <Body muted>{totals.missingPrices} itens sem preço estimado.</Body>}
+      {totals.missingPrices > 0 && <Body muted>{totals.missingPrices} {totals.missingPrices === 1 ? 'item' : 'itens'} sem preço estimado.</Body>}
     </Section>
     {unreviewed > 0 && <>
       <Body>Preços copiados do planejamento precisam de confirmação antes da finalização.</Body>

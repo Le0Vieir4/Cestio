@@ -22,9 +22,11 @@ No time estimates until development availability and capacity are established.
 - [x] Document proposed native technology stack and agent tooling.
 - [x] Approve pnpm and TypeScript/Expo Router/Expo SQLite as a validation-first baseline.
 - [ ] Validate the existing Expo SDK 58 starter and compatible stable dependencies.
-- [ ] Validate navigation and the SQLite v1 migration on Android. A physical-device Expo Go walkthrough now covers the shopping vertical slice and an airplane-mode restart. A native development build, larger datasets and accessibility checks remain pending.
+- [ ] Validate navigation and the SQLite v1 migration on Android. The [physical-device prototype pass](PROTOTYPE_VALIDATION.md) covers the shopping vertical slice, a 30-item list and an airplane-mode Expo Go restart. Native development-build migration/recovery and human-assisted accessibility checks remain pending.
 
 The user explicitly waived the former design-before-code gate to begin incremental implementation. High-fidelity prototypes, vector logo assets, accessibility and one-handed validation remain release gates. Both light and dark themes and basic All/Pending/Checked filters are MVP scope.
+
+The December 2026 prototype validation found that the cart summary scrolled out of view in long lists (S03/RNF03), plus smaller copy/navigation follow-ups. A compact persistent cart summary, explicit duplicate-add action and review-copy fix are implemented. A follow-up Expo Go pass confirmed the amount stays visible during 30-item scrolling and updates after checking; native development-build and broader accessibility acceptance remain pending. The database stays at v1; the unfinished onboarding/V2 branch was removed.
 
 ## Phase 4 — MVP
 

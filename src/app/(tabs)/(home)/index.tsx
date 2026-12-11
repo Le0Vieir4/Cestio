@@ -5,8 +5,8 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ActionButton, Body, Divider, ErrorMessage, Heading, LoadingScreen, Screen, Section } from '@/components/shopping-ui';
 import { Spacing, Typography } from '@/constants/theme';
-import { formatMoney, localDate, summarize } from '@/features/shopping/calculations';
-import { getActiveLists, getHistory, getItems } from '@/features/shopping/repository';
+import { formatMoney, localDate } from '@/features/shopping/calculations';
+import { getActiveLists, getMonthlyCartTotals } from '@/features/shopping/repository';
 import { useShoppingData } from '@/features/shopping/use-shopping-data';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -16,9 +16,8 @@ export default function HomeScreen() {
   const colors = useTheme();
   const month = localDate().slice(0, 7);
   const load = useCallback(async () => {
-    const [lists, history] = await Promise.all([getActiveLists(db), getHistory(db, month)]);
-    const monthlyCents = (await Promise.all(history.map(async (list) =>
-      summarize(await getItems(db, list.id)).cartCents))).reduce((sum, amount) => sum + amount, 0);
+    const [lists, monthlyTotals] = await Promise.all([getActiveLists(db), getMonthlyCartTotals(db, month)]);
+    const monthlyCents = [...monthlyTotals.values()].reduce((sum, amount) => sum + amount, 0);
     return { lists, monthlyCents };
   }, [db, month]);
   const { data, error, refresh } = useShoppingData(load);

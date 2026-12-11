@@ -20,7 +20,7 @@ All layouts are proposed design specifications; high-fidelity prototypes and dev
 
 ## Navigation
 
-Four primary tabs: Início, Produtos, Histórico, Ajustes. Stack detail screens and bottom sheets preserve list context. Android back dismisses the active overlay first, then returns to the prior screen. No analytics tab in MVP. On successful finalization, open read-only history detail. Duplicating navigates to the new draft.
+Four primary tabs: Início, Produtos, Histórico, Ajustes. Stack detail screens and bottom sheets preserve list context. Android Back dismisses the keyboard or active overlay first, then returns to the previous screen or tab. If no destination remains, show a cancelable confirmation before exiting. No analytics tab in MVP. On successful finalization, open read-only history detail; Back from there returns to History, not an editable review. Duplicating navigates to the new draft; Back returns to its source purchase detail.
 
 ## Active list priorities
 

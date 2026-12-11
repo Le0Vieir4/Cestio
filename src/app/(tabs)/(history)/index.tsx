@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 
-import { ActionButton, Body, Divider, ErrorMessage, Heading, LoadingScreen, Screen, Section } from '@/components/shopping-ui';
+import { ActionButton, Body, ErrorMessage, Heading, LoadingScreen, Section } from '@/components/shopping-ui';
 import { Spacing, Typography } from '@/constants/theme';
-import { formatMoney, localDate, summarize } from '@/features/shopping/calculations';
-import { getHistory, getItems } from '@/features/shopping/repository';
+import { formatMoney, localDate } from '@/features/shopping/calculations';
+import { getHistory, getMonthlyCartTotals } from '@/features/shopping/repository';
 import { useShoppingData } from '@/features/shopping/use-shopping-data';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -22,8 +22,8 @@ export default function HistoryScreen() {
   const colors = useTheme();
   const [month, setMonth] = useState(localDate().slice(0, 7));
   const load = useCallback(async () => {
-    const lists = await getHistory(db, month);
-    const amounts = await Promise.all(lists.map(async (list) => summarize(await getItems(db, list.id)).cartCents));
+    const [lists, totals] = await Promise.all([getHistory(db, month), getMonthlyCartTotals(db, month)]);
+    const amounts = lists.map((list) => totals.get(list.id) ?? 0);
     return { month, lists, amounts };
   }, [db, month]);
   const { data, error, refresh } = useShoppingData(load);
@@ -32,42 +32,46 @@ export default function HistoryScreen() {
     .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
   const monthLabel = monthText[0].toLocaleUpperCase('pt-BR') + monthText.slice(1);
 
-  if (!currentData && !error) return <LoadingScreen />;
-  return <Screen>
-    <Heading>Compras finalizadas</Heading>
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Mês anterior" onPress={() => setMonth(shiftMonth(month, -1))}
-        style={{ minWidth: 48, minHeight: 48, justifyContent: 'center' }}>
-        <Text style={{ ...Typography.body, color: colors.actionPrimary }}>Anterior</Text>
-      </Pressable>
-      <Text style={{ ...Typography.body, fontWeight: '600', color: colors.textPrimary }}>{monthLabel}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel="Próximo mês" onPress={() => setMonth(shiftMonth(month, 1))}
-        style={{ minWidth: 48, minHeight: 48, justifyContent: 'center' }}>
-        <Text style={{ ...Typography.body, color: colors.actionPrimary }}>Próximo</Text>
-      </Pressable>
-    </View>
-    {error ? <ErrorMessage message={error} onRetry={() => void refresh()} /> : <>
-      <Section>
+  if (!data && !error) return <LoadingScreen />;
+  return <FlatList data={error ? [] : currentData?.lists ?? []} keyExtractor={(list) => list.id}
+    contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: colors.canvas }}
+    contentContainerStyle={{ padding: Spacing.five, paddingBottom: Spacing.eight, flexGrow: 1 }}
+    ListHeaderComponentStyle={{ marginBottom: Spacing.four }}
+    ListHeaderComponent={<View style={{ gap: Spacing.four }}>
+      <Heading>Compras finalizadas</Heading>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Mês anterior" onPress={() => setMonth(shiftMonth(month, -1))}
+          style={{ minWidth: 48, minHeight: 48, justifyContent: 'center' }}>
+          <Text style={{ ...Typography.body, color: colors.actionPrimary }}>Anterior</Text>
+        </Pressable>
+        <Text style={{ ...Typography.body, fontWeight: '600', color: colors.textPrimary, flexShrink: 1,
+          textAlign: 'center' }}>{monthLabel}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Próximo mês" onPress={() => setMonth(shiftMonth(month, 1))}
+          style={{ minWidth: 48, minHeight: 48, justifyContent: 'center' }}>
+          <Text style={{ ...Typography.body, color: colors.actionPrimary }}>Próximo</Text>
+        </Pressable>
+      </View>
+      {error ? <ErrorMessage message={error} onRetry={() => void refresh()} /> : currentData && <Section>
         <Body muted>Total de compras neste mês</Body>
         <Text selectable style={{ fontSize: 32, fontWeight: '700', color: colors.textPrimary,
-          fontVariant: ['tabular-nums'] }}>{formatMoney(currentData?.amounts.reduce((sum, amount) => sum + amount, 0) ?? 0)}</Text>
-      </Section>
-      {currentData?.lists.length ? <Section>
-        {currentData.lists.map((list, index) => <View key={list.id} style={{ gap: Spacing.three }}>
-          {index > 0 && <Divider />}
-          <Pressable accessibilityRole="button" accessibilityLabel={`Abrir compra ${list.name}`}
-            onPress={() => router.push({ pathname: '/purchase/[id]', params: { id: list.id } })}
-            style={{ minHeight: 64, justifyContent: 'center', gap: Spacing.one }}>
-            <Text style={{ ...Typography.body, fontWeight: '600', color: colors.textPrimary }}>{list.name}</Text>
-            <Text style={{ ...Typography.label, color: colors.textSecondary }}>
-              {list.purchase_date} · {formatMoney(currentData.amounts[index])}
-            </Text>
-          </Pressable>
-        </View>)}
-      </Section> : <>
-        <Body muted>Nenhuma compra finalizada neste mês. Sua primeira compra aparecerá aqui.</Body>
-        <ActionButton label="Voltar ao início" secondary onPress={() => router.navigate('/')} />
-      </>}
-    </>}
-  </Screen>;
+          fontVariant: ['tabular-nums'] }}>
+          {formatMoney(currentData.amounts.reduce((sum, amount) => sum + amount, 0))}
+        </Text>
+      </Section>}
+    </View>}
+    ListEmptyComponent={!error ? <View style={{ marginTop: Spacing.four, gap: Spacing.four }}>
+      <Body muted>{currentData ? 'Nenhuma compra finalizada neste mês. Sua primeira compra aparecerá aqui.' :
+        'Buscando compras…'}</Body>
+      {currentData && <ActionButton label="Voltar ao início" secondary onPress={() => router.navigate('/')} />}
+    </View> : undefined}
+    renderItem={({ item: list, index }) => <Pressable accessibilityRole="button"
+      accessibilityLabel={`Abrir compra ${list.name}`}
+      onPress={() => router.push({ pathname: '/purchase/[id]', params: { id: list.id } })}
+      style={{ minHeight: 64, padding: Spacing.four, backgroundColor: colors.surface,
+        borderBottomWidth: 1, borderColor: colors.borderSubtle, justifyContent: 'center', gap: Spacing.one }}>
+      <Text style={{ ...Typography.body, fontWeight: '600', color: colors.textPrimary }}>{list.name}</Text>
+      <Text style={{ ...Typography.label, color: colors.textSecondary }}>
+        {list.purchase_date} · {formatMoney(currentData?.amounts[index] ?? 0)}
+      </Text>
+    </Pressable>} />;
 }

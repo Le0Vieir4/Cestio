@@ -4,6 +4,7 @@ import { SQLiteProvider } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
 
+import { AndroidExitGuard } from '@/components/android-exit-guard';
 import { Colors, Spacing, Typography } from '@/constants/theme';
 import { migrateDatabase } from '@/db/migrations';
 
@@ -73,6 +74,7 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={theme}>
+      <AndroidExitGuard />
       {databaseError ? (
         <DatabaseStatus failed onRetry={() => {
           setDatabaseError(false);

@@ -2,6 +2,12 @@
 
 Product specification and implementation baseline. Cestio is an Android shopping management application built with React Native and Expo, intended for Google Play distribution. Incremental implementation is authorized; the existing Expo SDK 58 starter is a candidate foundation, not an implemented MVP.
 
+## Download the Android APK
+
+[Download Cestio 1.0.0 preview APK](https://expo.dev/artifacts/eas/ucwWbc9m6WNKHqk8q-5_M_AXZ29etok_y9BEj550FKw.apk) (internal-test build 1, Android).
+
+This APK was built on December 1, 2026 from commit `011c80433b39017d1f27b056a3fb99594ca3eed9`. It is a prototype and does **not** include the later, uncommitted fixes described below. EAS lists the download artifact as expiring on **December 15, 2026 at 21:56 UTC**. For build details or a newer artifact, see the [EAS build page](https://expo.dev/accounts/le0_vi4ira/projects/cestio/builds/eb7576b7-af8e-43ff-a1bd-41d7bf9feb3e). Install the APK on an Android device after allowing installation from your chosen download source; no Expo Go is required for this build.
+
 ## Product and engineering
 
 - [PRD](docs/PRD.md): product scope and requirements.
@@ -12,6 +18,7 @@ Product specification and implementation baseline. Cestio is an Android shopping
 - [Technology stack](docs/TECH_STACK.md): proposed native stack and dependency policy.
 - [Agent tooling](docs/AGENT_TOOLING.md): skills and Android validation tools.
 - [Roadmap](docs/ROADMAP.md): milestones and acceptance tests.
+- [Prototype validation](docs/PROTOTYPE_VALIDATION.md): physical Android walkthrough, findings and remaining checks.
 
 ## Brand and design
 
@@ -33,4 +40,6 @@ Project documentation, code identifiers and comments use English; user-facing st
 
 ## Implementation status
 
-The app now has a functional shopping vertical slice on four pt-BR native tabs with semantic light/dark tokens and a SQLite v1 migration. Users can create, edit, delete and duplicate active lists; register or reuse catalog products; enter planned and actual quantities/prices; check, uncheck and edit items; review and finalize a purchase; and browse immutable monthly history. Totals use fixed-precision quantities and per-item cent rounding. Android automatic app-data backup is disabled. Backup import/export, product identity editing and archived-product reactivation are not part of this prototype yet; the settings screen says so. Type-checking, lint, persistence/calculation tests, dependency checks, Expo Doctor and Android bundle export pass. A physical Android Expo Go walkthrough covered an offline restart and completion with a pending item; a native development build, broader accessibility and release review remain pending.
+The app now has a functional shopping vertical slice on four pt-BR native tabs with semantic light/dark tokens and a SQLite v1 migration. Users can create, edit, delete and duplicate active lists; register or reuse catalog products; enter planned and actual quantities/prices; check, uncheck and edit items; review and finalize a purchase; and browse immutable monthly history. Totals use fixed-precision quantities and per-item cent rounding. Android automatic app-data backup is disabled. Backup import/export, product identity editing and archived-product reactivation are not part of this prototype yet; the settings screen says so. A physical Android Expo Go validation pass covered a 30-item list, calculations, completion with a pending item, duplication, themes, font scaling and recovery after an airplane-mode restart; it found that the cart total scrolls out of view on long lists. Type-checking, lint, 14 persistence/calculation tests and Expo dependency checks passed in that pass. Earlier Expo Doctor and Android bundle export checks passed. A native development build, human-assisted accessibility and one-handed testing, and release review remain pending; see the validation report.
+
+The follow-up implementation places a compact cart amount above the scrolling item list, adds an explicit planned-quantity increase when adding an existing product, and uses virtualized catalog/history rows with batched local queries. The incomplete onboarding branch and invalid SQLite V2 proposal were removed; the database remains at v1. A connected Android Expo Go pass confirmed the cart amount while scrolling and after a reversible check/uncheck, the duplicate-add dialog, catalog search, monthly history and Back navigation. Native development-build and human-assisted accessibility validation remain pending; see the prototype report.

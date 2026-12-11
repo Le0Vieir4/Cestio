@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { localDate, parsePrice, parseQuantity, type PurchaseUnit } from './calculations.ts';
+import { localDate, parsePrice, parseQuantity, subtotalCents, type PurchaseUnit } from './calculations.ts';
 
 export type ShoppingList = {
   id: string;
@@ -23,6 +23,11 @@ export type Product = {
   package_size_milli: number | null;
   package_unit: string | null;
   archived_at: string | null;
+};
+
+export type CatalogProduct = Product & {
+  latest_price_cents: number | null;
+  latest_price_date: string | null;
 };
 
 export type ShoppingItem = {
@@ -86,6 +91,20 @@ export async function getHistory(db: SQLiteDatabase, month: string): Promise<Sho
     GROUP BY l.id ORDER BY l.purchase_date DESC, l.completed_at DESC, l.id DESC`, month);
 }
 
+export async function getMonthlyCartTotals(db: SQLiteDatabase, month: string): Promise<Map<string, number>> {
+  const items = await db.getAllAsync<{
+    shopping_list_id: string; purchased_quantity_milli: number; actual_unit_price_cents: number;
+  }>(`SELECT i.shopping_list_id, i.purchased_quantity_milli, i.actual_unit_price_cents
+    FROM shopping_list_items i JOIN shopping_lists l ON l.id = i.shopping_list_id
+    WHERE l.status = 'completed' AND substr(l.purchase_date, 1, 7) = ? AND i.is_purchased = 1`, month);
+  const totals = new Map<string, number>();
+  for (const item of items) {
+    totals.set(item.shopping_list_id, (totals.get(item.shopping_list_id) ?? 0) +
+      subtotalCents(item.purchased_quantity_milli, item.actual_unit_price_cents));
+  }
+  return totals;
+}
+
 export async function createList(db: SQLiteDatabase, name: string, description = ''): Promise<string> {
   const id = await newId(db);
   const timestamp = now();
@@ -110,6 +129,24 @@ export async function getProducts(db: SQLiteDatabase, query = ''): Promise<Produ
   return db.getAllAsync<Product>(`SELECT * FROM products WHERE archived_at IS NULL
     AND (name LIKE ? ESCAPE '\\' OR brand LIKE ? ESCAPE '\\')
     ORDER BY name COLLATE NOCASE, brand COLLATE NOCASE, id`, search, search);
+}
+
+export async function getCatalogProducts(db: SQLiteDatabase, query = ''): Promise<CatalogProduct[]> {
+  const search = `%${query.trim().replace(/[\\%_]/g, '\\$&')}%`;
+  return db.getAllAsync<CatalogProduct>(`WITH matched AS (
+    SELECT * FROM products WHERE archived_at IS NULL
+      AND (name LIKE ? ESCAPE '\\' OR brand LIKE ? ESCAPE '\\')
+  ), ranked AS (
+    SELECT i.product_id, i.actual_unit_price_cents AS price, l.purchase_date AS date,
+      row_number() OVER (PARTITION BY i.product_id
+        ORDER BY l.purchase_date DESC, l.completed_at DESC, l.id DESC) AS position
+    FROM shopping_list_items i JOIN shopping_lists l ON l.id = i.shopping_list_id
+    JOIN matched p ON p.id = i.product_id
+    WHERE i.is_purchased = 1 AND i.is_actual_price_confirmed = 1 AND l.status = 'completed'
+  )
+  SELECT p.*, ranked.price AS latest_price_cents, ranked.date AS latest_price_date
+  FROM matched p LEFT JOIN ranked ON ranked.product_id = p.id AND ranked.position = 1
+  ORDER BY p.name COLLATE NOCASE, p.brand COLLATE NOCASE, p.id`, search, search);
 }
 
 export async function getProduct(db: SQLiteDatabase, id: string): Promise<Product> {
@@ -151,6 +188,21 @@ export async function getItem(db: SQLiteDatabase, id: string): Promise<ShoppingI
   const item = await db.getFirstAsync<ShoppingItem>('SELECT * FROM shopping_list_items WHERE id = ?', id);
   if (!item) throw new Error('Item não encontrado.');
   return item;
+}
+
+export async function getItemForProduct(db: SQLiteDatabase, listId: string, productId: string): Promise<ShoppingItem | null> {
+  return db.getFirstAsync<ShoppingItem>(
+    'SELECT * FROM shopping_list_items WHERE shopping_list_id = ? AND product_id = ?', listId, productId);
+}
+
+export async function increasePlannedQuantity(db: SQLiteDatabase, itemId: string, quantity: string): Promise<void> {
+  const item = await getItem(db, itemId);
+  const increase = parseQuantity(quantity, item.snapshot_purchase_unit);
+  const result = await db.runAsync(`UPDATE shopping_list_items SET planned_quantity_milli = planned_quantity_milli + ?,
+    updated_at = ? WHERE id = ? AND planned_quantity_milli <= ? AND EXISTS
+    (SELECT 1 FROM shopping_lists WHERE id = shopping_list_id AND status != 'completed')`,
+  increase, now(), itemId, 9_999_999 - increase);
+  if (!result.changes) throw new Error('Não foi possível somar a quantidade. Verifique o limite ou o estado da lista.');
 }
 
 async function insertItem(db: SQLiteDatabase, listId: string, product: Product,
