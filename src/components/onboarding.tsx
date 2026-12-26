@@ -15,7 +15,7 @@ const steps = [
   ['Finalize sua compra', 'Confira os valores e finalize. No Histórico, você pode reutilizar a lista.'],
 ];
 
-function Basket() {
+export function Basket() {
   const colors = useTheme();
   return (
     <View accessible={false} importantForAccessibility="no-hide-descendants"

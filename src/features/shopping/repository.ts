@@ -81,9 +81,22 @@ export async function getList(db: SQLiteDatabase, id: string): Promise<ShoppingL
   return list;
 }
 
-export async function getActiveLists(db: SQLiteDatabase): Promise<ShoppingList[]> {
-  return db.getAllAsync<ShoppingList>(`SELECT l.*, count(i.id) AS item_count,
-    coalesce(sum(i.is_purchased), 0) AS checked_count FROM shopping_lists l
+export type ActiveList = ShoppingList & {
+  item_count: number;
+  checked_count: number;
+  estimated_count: number;
+  planned_cents: number;
+  cart_cents: number;
+};
+
+export async function getActiveLists(db: SQLiteDatabase): Promise<ActiveList[]> {
+  // SQLite integer division mirrors subtotalCents: round each line before summing.
+  return db.getAllAsync<ActiveList>(`SELECT l.*, count(i.id) AS item_count,
+    coalesce(sum(i.is_purchased), 0) AS checked_count,
+    count(i.estimated_unit_price_cents) AS estimated_count,
+    coalesce(sum((i.planned_quantity_milli * i.estimated_unit_price_cents + 500) / 1000), 0) AS planned_cents,
+    sum(CASE WHEN i.is_purchased = 1 THEN (i.purchased_quantity_milli * i.actual_unit_price_cents + 500) / 1000
+      ELSE 0 END) AS cart_cents FROM shopping_lists l
     LEFT JOIN shopping_list_items i ON i.shopping_list_id = l.id
     WHERE l.status != 'completed' GROUP BY l.id ORDER BY l.created_at DESC, l.id DESC`);
 }

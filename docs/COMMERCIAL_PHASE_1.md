@@ -28,6 +28,8 @@ Start with the first three tasks below. Prototype the key screens in parallel us
 
 ## First visual review
 
+S01 and S03 now have interactive implementations. The [Android pass](PROTOTYPE_VALIDATION.md) covered synthetic data in dark mode. Formal review of both themes, small screens, font scaling, TalkBack and one-handed use remains open.
+
 Use the existing Organic Minimalism direction and [design tokens](DESIGN_SYSTEM.md). Start with two high-fidelity screens in light and dark themes:
 
 1. **Home (S01):** compare a new installation with a returning shopper who has multiple lists. Keep “Nova lista” easy to find. Show finalized monthly spending separately from active-list progress. Ask participants which amount has already been spent.

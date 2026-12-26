@@ -12,6 +12,7 @@ export const Colors = {
     financialSurface: '#244D3C',
     onFinancialSurface: '#FFFFFF',
     financialSecondary: '#C7E7A0',
+    financialTrack: '#527362',
     success: '#15803D',
     warning: '#B45309',
     error: '#DC2626',
@@ -30,6 +31,7 @@ export const Colors = {
     financialSurface: '#244D3C',
     onFinancialSurface: '#FFFFFF',
     financialSecondary: '#C7E7A0',
+    financialTrack: '#527362',
     success: '#86EFAC',
     warning: '#FCD34D',
     error: '#FCA5A5',
@@ -48,6 +50,7 @@ export const Spacing = {
 } as const;
 
 export const Typography = {
+  amount: { fontSize: 36, lineHeight: 44, fontWeight: '700' },
   screenHeading: { fontSize: 28, lineHeight: 36, fontWeight: '700' },
   sectionHeading: { fontSize: 22, lineHeight: 28, fontWeight: '600' },
   body: { fontSize: 16, lineHeight: 24, fontWeight: '400' },

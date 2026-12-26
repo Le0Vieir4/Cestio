@@ -253,6 +253,34 @@ test('confirmed changes survive closing and reopening the local SQLite file', as
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });
 
+test('Home keeps partial drafts, free items and rounded cart spending distinct from finalized lists', async t => {
+  const { db, sqlite } = database();
+  t.after(() => sqlite.close());
+  const list = await createList(db, 'Feira');
+  const home = async () => (await getActiveLists(db)).find(row => row.id === list);
+  assert.equal((await home()).item_count, 0);
+  await registerAndAdd(db, list, { name: 'Café', unit: 'un' }, '1', '');
+  assert.equal((await home()).estimated_count, 0);
+  await registerAndAdd(db, list, { name: 'Brinde', unit: 'un' }, '1', '0');
+  assert.equal((await home()).estimated_count, 1);
+  const a = await registerAndAdd(db, list, { name: 'Banana', unit: 'kg' }, '0,333', '5,00');
+  const b = await registerAndAdd(db, list, { name: 'Maçã', unit: 'kg' }, '0,333', '5,00');
+  assert.equal((await home()).planned_cents, 334);
+  await toggleItem(db, a);
+  await toggleItem(db, b);
+  assert.equal((await home()).cart_cents, 334);
+  await saveItem(db, a, { plannedQuantity: '0,333', estimatedPrice: '5', actualQuantity: '0,555', actualPrice: '3' });
+  await toggleItem(db, b);
+  const row = await home();
+  const totals = summarize(await getItems(db, list));
+  assert.equal(row.cart_cents, totals.cartCents);
+  assert.equal(row.planned_cents, totals.plannedCents);
+  assert.equal(row.checked_count, totals.checkedCount);
+  assert.equal(row.item_count - row.estimated_count, totals.missingPrices);
+  await finalizeList(db, list);
+  assert.equal(await home(), undefined);
+});
+
 test('catalog corrections preserve snapshots; brand, package and unit changes create separate variants', async t => {
   const { db, sqlite } = database();
   t.after(() => sqlite.close());

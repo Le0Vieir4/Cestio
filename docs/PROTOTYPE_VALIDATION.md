@@ -1,5 +1,11 @@
 # Prototype validation - Android device pass
 
+## Home and active-list redesign — December 2026
+
+S01/S03, RF07–09, RF17–18: Android 17, Expo Go, physical 2510DPC44G, dark appearance, isolated SQLite data. Home displayed R$ 245,30 finalized, a partial R$ 19,00 draft and R$ 51,92 in the active cart. Checking two units of milk moved the cart to R$ 64,90 and progress from 4/12 to 5/12. Unchecking under Marcados restored 4/12 and R$ 51,92. The Pendentes filter removed the checked row. The options control revealed edit, duplicate and delete; Android Back closed it. Cart and shopping actions stayed visible while scrolling. Tested empty Home → Nova lista → empty shopping list.
+
+The original progress fill looked dark against the track on this device. The installed Expo UI Compose indicator rendered a distinct lime fill. Token contrast for the revised financial fill/track is 3.85:1; white on forest is 9.54:1. The final track color and filter checkmark still need visual review with a populated list. Light theme, large fonts, TalkBack, smaller screens and development-build acceptance remain pending. Temporary fixture code was removed.
+
 ## Catalog and duplication — December 2026
 
 RF03–05, RF13–14: on Android 17 in Expo Go, used an isolated SQLite database with a synthetic archived 500 g product and a 250 g alternative. Chose the replacement, canceled the review, then repeated and confirmed. Verified the new draft showed the substitute, 0 of 1 checked, two planned units and the previous R$ 15,00 estimate. Removed the fixture code after testing.

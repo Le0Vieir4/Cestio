@@ -20,6 +20,7 @@ Approved direction: Organic Minimalism. The following token specification is the
 | financialSurface | #244D3C | #244D3C |
 | onFinancialSurface | #FFFFFF | #FFFFFF |
 | financialSecondary | #C7E7A0 | #C7E7A0 |
+| financialTrack | #527362 | #527362 |
 | success | #15803D | #86EFAC |
 | warning | #B45309 | #FCD34D |
 | error | #DC2626 | #FCA5A5 |

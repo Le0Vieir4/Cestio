@@ -4,9 +4,9 @@ All layouts are proposed design specifications; high-fidelity prototypes and dev
 
 | ID / screen | Layout and hierarchy | Actions / states |
 | --- | --- | --- |
-| S01 Home | Brand/header, monthly finalized spending, active lists, primary CTA, four tabs | “Nova lista”, open list; empty state; no duplicate settings entry |
+| S01 Home | Wordmark, current month, finalized spending and purchase count, list rows with progress and relevant amount | “Nova lista”, open list, illustrated empty state. Drafts show known planned totals, partial estimates or “Sem estimativa”. In-progress lists show checked spending only. |
 | S02 New list | Back, name, optional notes, reuse previous list | Create draft; validation; cancel with unsaved-input handling |
-| S03 Active list | Compact sticky cart summary, planned/remaining/projection, progress, All/Pending/Checked filters, pending-first rows, reachable add/finalize controls | Check, uncheck, edit, add, delete with confirmation, finalize; missing estimates, empty, write failure |
+| S03 Active list | Sticky cart amount and progress; estimates and filters above pending-first rows; fixed add/finalize controls | Check, uncheck, edit, add and finalize. “Opções da lista” reveals edit, duplicate and confirmed delete. Android Back closes open options. Unknown amounts use a dash and partial labels. |
 | S04 Add product sheet | Search, matches, last confirmed price, register-new CTA | Select existing, duplicate warning, quantity/estimated price; empty catalog/results |
 | S05 Product registration | Name, purchase unit, optional brand/category/package pair | Save product and list item atomically when invoked from list; validation; cancel |
 | S06 Item editor | Product identity, clearly labeled planned or actual fields, unit price, subtotal | Save/cancel; explicit check for pending item; preserve planning when editing actuals |

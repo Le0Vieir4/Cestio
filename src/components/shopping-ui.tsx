@@ -1,7 +1,9 @@
+import type { AndroidSymbol } from 'expo-symbols';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View,
   type KeyboardTypeOptions } from 'react-native';
 
+import { ShoppingIcon } from '@/components/shopping-icon';
 import { Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -27,7 +29,7 @@ export function Body({ children, muted = false }: { children: ReactNode; muted?:
 }
 
 export function ActionButton({ label, onPress, disabled = false, secondary = false, busy = false,
-  testID }: { label: string; onPress: () => void; disabled?: boolean; secondary?: boolean; busy?: boolean; testID?: string }) {
+  testID, icon }: { label: string; onPress: () => void; disabled?: boolean; secondary?: boolean; busy?: boolean; testID?: string; icon?: AndroidSymbol }) {
   const colors = useTheme();
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: disabled || busy, busy }}
@@ -38,8 +40,11 @@ export function ActionButton({ label, onPress, disabled = false, secondary = fal
         opacity: disabled || busy ? 0.5 : pressed ? 0.8 : 1,
         alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.four })}>
       {busy ? <ActivityIndicator color={secondary ? colors.actionPrimary : colors.onActionPrimary} /> :
-        <Text style={{ ...Typography.body, fontWeight: '600', textAlign: 'center',
-          color: secondary ? colors.textPrimary : colors.onActionPrimary }}>{label}</Text>}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+          {icon && <ShoppingIcon name={icon} color={secondary ? colors.textPrimary : colors.onActionPrimary} />}
+          <Text style={{ ...Typography.body, flexShrink: 1, fontWeight: '600', textAlign: 'center',
+            color: secondary ? colors.textPrimary : colors.onActionPrimary }}>{label}</Text>
+        </View>}
     </Pressable>
   );
 }
