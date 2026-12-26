@@ -1,21 +1,48 @@
-- name: Setup Node
-  uses: actions/setup-node@v7
-  with:
-    node-version: 22
+name: Cestio CI
 
-- name: Setup Pnpm
-  uses: pnpm/actions-setup@v4
-  with:
-    version: 10
+on:
+  push:
+    branches:
+      - main
 
-- name: Install Dependencies
-  run: pnpm install --frozen-lockfile
+  pull_request:
+    branches:
+      - main
 
-- name: TypeScript
-  run: pnpm exec tsc --noEmit --incremental false
+permissions:
+  contents: read
 
-- name: Lint
-  run: pnpm lint
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
-- name: Database tests
-  run: pnpm test:db
+jobs:
+  validate:
+    name: Validate Cestio
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: TypeScript
+        run: pnpm exec tsc --noEmit --incremental false
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Database tests
+        run: pnpm test:db
