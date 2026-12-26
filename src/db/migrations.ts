@@ -99,7 +99,19 @@ ON shopping_list_items
 BEGIN SELECT RAISE(ABORT, 'Item product identity is immutable'); END;
 `;
 
-const migrations = [{ version: 1, sql: initialSchema }] as const;
+const onboardingSchema = `
+CREATE TABLE onboarding (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  dismissed INTEGER NOT NULL CHECK (dismissed IN (0, 1))
+) STRICT;
+INSERT INTO onboarding (id, dismissed)
+SELECT 1, EXISTS (SELECT 1 FROM products) OR EXISTS (SELECT 1 FROM shopping_lists);
+`;
+
+const migrations = [
+  { version: 1, sql: initialSchema },
+  { version: 2, sql: onboardingSchema },
+] as const;
 
 export async function migrateDatabase(db: SQLiteDatabase): Promise<void> {
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');

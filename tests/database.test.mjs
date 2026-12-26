@@ -3,6 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 
 import { initialSchema, migrateDatabase } from '../src/db/migrations.ts';
+import { dismissOnboarding, needsOnboarding } from '../src/db/onboarding.ts';
 
 function createDatabase() {
   const db = new DatabaseSync(':memory:');
@@ -168,12 +169,61 @@ test('migration is versioned, repeatable and rejects a newer database', async ()
   try {
     const adapter = migrationAdapter(db);
     await migrateDatabase(adapter);
-    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 1);
+    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 2);
+    assert.equal(await needsOnboarding(adapter), true);
+    await dismissOnboarding(adapter);
+    await dismissOnboarding(adapter);
     assert.equal(db.prepare('PRAGMA foreign_keys').get().foreign_keys, 1);
     await migrateDatabase(adapter);
     assert.equal(db.prepare('SELECT count(*) AS count FROM products').get().count, 0);
-    db.exec('PRAGMA user_version = 2');
+    assert.equal(await needsOnboarding(adapter), false);
+    db.exec('PRAGMA user_version = 3');
     await assert.rejects(migrateDatabase(adapter), /newer/);
+  } finally {
+    db.close();
+  }
+});
+
+test('v1 upgrades skip onboarding for catalog, draft or history data and preserve records', async () => {
+  for (const kind of ['empty', 'catalog', 'draft', 'history']) {
+    const db = createDatabase();
+    try {
+      db.exec('PRAGMA user_version = 1');
+      if (kind === 'catalog') addProduct(db);
+      if (kind === 'draft') addList(db);
+      if (kind === 'history') {
+        db.prepare(`INSERT INTO shopping_lists (id, name, status, purchase_date, completed_at, created_at, updated_at)
+          VALUES ('past', 'Feira', 'completed', '2026-11-29', ?, ?, ?)`).run(now, now, now);
+      }
+      const records = () => ['products', 'shopping_lists'].map(table => db.prepare(`SELECT * FROM ${table}`).all());
+      const before = records();
+      const adapter = migrationAdapter(db);
+      await migrateDatabase(adapter);
+      assert.equal(await needsOnboarding(adapter), kind === 'empty');
+      assert.deepEqual(records(), before);
+    } finally {
+      db.close();
+    }
+  }
+});
+
+test('an interrupted onboarding upgrade leaves v1 data intact and can retry', async () => {
+  const db = createDatabase();
+  try {
+    db.exec('PRAGMA user_version = 1');
+    addList(db);
+    const adapter = migrationAdapter(db);
+    await assert.rejects(migrateDatabase({
+      ...adapter,
+      async execAsync(sql) {
+        if (sql === 'PRAGMA user_version = 2;') throw new Error('Interrupted upgrade');
+        await adapter.execAsync(sql);
+      },
+    }), /Interrupted upgrade/);
+    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 1);
+    assert.equal(db.prepare('SELECT id FROM shopping_lists').get().id, 'list-1');
+    await migrateDatabase(adapter);
+    assert.equal(await needsOnboarding(adapter), false);
   } finally {
     db.close();
   }

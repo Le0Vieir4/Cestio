@@ -2,7 +2,13 @@
 
 No time estimates until development availability and capacity are established.
 
-## Phase 1 — Planning
+The [commercial strategy](COMMERCIAL_STRATEGY.md) describes proposed business priorities. [Commercial Phase 1](COMMERCIAL_PHASE_1.md) coordinates remaining design, foundation, MVP and release work below. The engineering phase numbers and approved MVP scope remain unchanged.
+
+## Tutorial (RF19)
+
+The single-page tutorial and Settings replay use schema v2, following the earlier prototype cleanup described below. Validate first launch, upgrade, dismissal and replay in an Android development build before release.
+
+## Phase 1 - Planning
 
 - [x] Initial scope, requirements, rules, conceptual model and flows.
 - [x] Approve core business, backup, scope and validation-first technical decisions; document them before implementation.
@@ -22,11 +28,11 @@ No time estimates until development availability and capacity are established.
 - [x] Document proposed native technology stack and agent tooling.
 - [x] Approve pnpm and TypeScript/Expo Router/Expo SQLite as a validation-first baseline.
 - [ ] Validate the existing Expo SDK 58 starter and compatible stable dependencies.
-- [ ] Validate navigation and the SQLite v1 migration on Android. The [physical-device prototype pass](PROTOTYPE_VALIDATION.md) covers the shopping vertical slice, a 30-item list and an airplane-mode Expo Go restart. Native development-build migration/recovery and human-assisted accessibility checks remain pending.
+- [ ] Validate navigation, clean installation and SQLite v1-to-v2 migration on Android. The [physical-device prototype pass](PROTOTYPE_VALIDATION.md) covers the shopping vertical slice, a 30-item list and an airplane-mode Expo Go restart. Native development-build migration/recovery and human-assisted accessibility checks remain pending.
 
 The user explicitly waived the former design-before-code gate to begin incremental implementation. High-fidelity prototypes, vector logo assets, accessibility and one-handed validation remain release gates. Both light and dark themes and basic All/Pending/Checked filters are MVP scope.
 
-The December 2026 prototype validation found that the cart summary scrolled out of view in long lists (S03/RNF03), plus smaller copy/navigation follow-ups. A compact persistent cart summary, explicit duplicate-add action and review-copy fix are implemented. A follow-up Expo Go pass confirmed the amount stays visible during 30-item scrolling and updates after checking; native development-build and broader accessibility acceptance remain pending. The database stays at v1; the unfinished onboarding/V2 branch was removed.
+The December 2026 prototype validation found that the cart summary scrolled out of view in long lists (S03/RNF03), plus smaller copy/navigation follow-ups. A compact persistent cart summary, explicit duplicate-add action and review-copy fix are implemented. A follow-up Expo Go pass confirmed the amount stays visible during 30-item scrolling and updates after checking; native development-build and broader accessibility acceptance remain pending. This pass used v1 before the RF19 migration.
 
 ## Phase 4 — MVP
 
@@ -34,9 +40,9 @@ The December 2026 prototype validation found that the cart summary scrolled out 
 - [ ] Lists and duplication.
 - [ ] Checking, editing and calculations.
 - [ ] Finalization and history.
-- [ ] Backup and restoration.
+- [ ] [Backup and restoration](BACKUP.md) implemented; complete external-file and Android recovery acceptance.
 
-Functional prototype evidence: list creation/editing, hybrid product registration, independent planned/actual edits, checking, partial totals, pending-item finalization, monthly history and duplication worked on the connected Android phone. Node SQLite tests cover calculations, transactions and disk reopen. The remaining MVP work includes backup/restore, full catalog editing and archived-product resolution, deeper accessibility/offline checks and native development-build validation.
+Functional prototype evidence: list creation/editing, hybrid product registration, independent planned/actual edits, checking, partial totals, pending-item finalization, monthly history and duplication worked on the connected Android phone. Node SQLite tests cover calculations, transactions and disk reopen. The remaining MVP work includes backup/restore acceptance, full catalog editing and archived-product resolution, deeper accessibility/offline checks and native development-build validation.
 
 ## Phase 5 — Validation and release
 

@@ -1,12 +1,14 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router/react-navigation';
 import { Stack } from 'expo-router/stack';
-import { SQLiteProvider } from 'expo-sqlite';
+import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
 
 import { AndroidExitGuard } from '@/components/android-exit-guard';
+import { Onboarding } from '@/components/onboarding';
 import { Colors, Spacing, Typography } from '@/constants/theme';
 import { migrateDatabase } from '@/db/migrations';
+import { needsOnboarding } from '@/db/onboarding';
 
 function DatabaseStatus({ failed, onRetry }: { failed?: boolean; onRetry?: () => void }) {
   const scheme = useColorScheme();
@@ -58,6 +60,11 @@ export default function RootLayout() {
   const [databaseError, setDatabaseError] = useState(false);
   const [databaseReady, setDatabaseReady] = useState(false);
   const [databaseAttempt, setDatabaseAttempt] = useState(0);
+  const [showIntro, setShowIntro] = useState(false);
+  const initialize = useCallback(async (db: SQLiteDatabase) => {
+    await migrateDatabase(db);
+    setShowIntro(await needsOnboarding(db));
+  }, []);
   const onDatabaseReady = useCallback(() => setDatabaseReady(true), []);
 
   const theme = {
@@ -84,8 +91,9 @@ export default function RootLayout() {
       ) : (
         <View style={{ flex: 1 }}>
           <SQLiteProvider key={databaseAttempt} databaseName="cestio.db"
-            onInit={migrateDatabase} onError={() => setDatabaseError(true)}>
+            onInit={initialize} onError={() => setDatabaseError(true)}>
             <DatabaseContent onReady={onDatabaseReady} />
+            {showIntro && <Onboarding onClose={() => setShowIntro(false)} />}
           </SQLiteProvider>
           {!databaseReady && <View style={StyleSheet.absoluteFill}><DatabaseStatus /></View>}
         </View>

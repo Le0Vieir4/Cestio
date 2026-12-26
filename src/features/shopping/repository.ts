@@ -253,15 +253,25 @@ export async function saveItem(db: SQLiteDatabase, id: string, values: {
   const price = parsePrice(values.actualPrice);
   const checked = item.is_purchased === 1 || values.check === true;
   if (checked && (actual === null || price === null)) throw new Error('Informe a quantidade e o preço reais antes de marcar.');
-  const result = await db.runAsync(`UPDATE shopping_list_items SET planned_quantity_milli = ?,
+  const timestamp = now();
+  await db.withTransactionAsync(async () => {
+    const result = await db.runAsync(`UPDATE shopping_list_items SET planned_quantity_milli = ?,
     estimated_unit_price_cents = ?, purchased_quantity_milli = ?, actual_unit_price_cents = ?,
     is_purchased = ?, is_actual_price_confirmed = ?, purchased_at = ?, updated_at = ?
     WHERE id = ? AND EXISTS (SELECT 1 FROM shopping_lists WHERE id = shopping_list_id AND status != 'completed')`,
   planned, estimated, actual, price, checked ? 1 : 0,
   price === null ? 0 : values.confirmPrice === false ? item.is_actual_price_confirmed : 1,
-  checked ? item.purchased_at ?? now() : item.purchased_at,
-  now(), id);
-  if (!result.changes) throw new Error('Este item não pode mais ser editado.');
+    checked ? item.purchased_at ?? timestamp : item.purchased_at,
+    timestamp, id);
+    if (!result.changes) throw new Error('Este item não pode mais ser editado.');
+    if (checked) await startPurchase(db, id, timestamp);
+  });
+}
+
+async function startPurchase(db: SQLiteDatabase, itemId: string, timestamp: string) {
+  await db.runAsync(`UPDATE shopping_lists SET status = 'in_progress', started_at = coalesce(started_at, ?),
+    updated_at = ? WHERE id = (SELECT shopping_list_id FROM shopping_list_items WHERE id = ?) AND status = 'draft'`,
+  timestamp, timestamp, itemId);
 }
 
 export class MissingPriceError extends Error {}
@@ -285,8 +295,7 @@ export async function toggleItem(db: SQLiteDatabase, id: string): Promise<void> 
     item.purchased_quantity_milli ?? item.planned_quantity_milli, price,
     item.actual_unit_price_cents === null ? 0 : item.is_actual_price_confirmed, timestamp, timestamp, id);
     if (!result.changes) throw new Error('Esta compra já foi finalizada.');
-    await db.runAsync(`UPDATE shopping_lists SET status = 'in_progress', started_at = coalesce(started_at, ?),
-      updated_at = ? WHERE id = (SELECT shopping_list_id FROM shopping_list_items WHERE id = ?) AND status = 'draft'`, timestamp, timestamp, id);
+    await startPurchase(db, id, timestamp);
   });
 }
 

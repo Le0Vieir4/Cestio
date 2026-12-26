@@ -30,6 +30,7 @@ Android, Brazilian Portuguese, BRL, local storage. No account, server, ads, coll
 | RF16 | Categorize products | Desirable |
 | RF17 | Filter active-list items by all, pending or checked; advanced sorting and category filters are optional | Essential (basic filters) |
 | RF18 | Light and dark themes | Essential |
+| RF19 | Offer a skippable first-run shopping tutorial and replay from Settings | MVP |
 
 ## Non-functional requirements
 

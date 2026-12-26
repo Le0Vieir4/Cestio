@@ -1,6 +1,10 @@
 # Conceptual data model
 
-SQLite, three main entities. No SQL or implementation.
+SQLite, three main shopping entities and one local app preference.
+
+## onboarding (RF19, schema v2)
+
+One row (id 1) records dismissal as 0 or 1. During migration, any existing product or shopping list, including archived products or completed purchases, sets dismissal to 1. Empty databases start at 0. Deleting shopping records does not reset the preference. This installation preference is separate from shopping backup data.
 
 ## products
 

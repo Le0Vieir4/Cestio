@@ -26,6 +26,8 @@ The first migration is in `src/db/migrations.ts`, uses SQLite `user_version` and
 
 ## Backup and privacy
 
+RF15 uses a validated JSON snapshot and an exclusive SQLite transaction for replacement. A separate database file swap would require closing every connection and coordinating WAL sidecars and crash recovery. Instead, pin replacement to schema v2, verify a durable private safety export first, then rebuild only the three shopping tables from the application schema inside the transaction. Insert completed lists as in progress, populate their items, then finalize through the existing guards. Check foreign keys before commit. Preserve the local onboarding preference and never execute SQL from the file. Every future migration must review this version gate. Normal writes keep history protection at all times.
+
 Use a versioned JSON format (maximum 25 MiB) with data, metadata and integrity validation; validate limits, types and references before importing. Restoration replaces the database only after confirmation and a safety backup, atomically. Exported files may contain consumption habits; warn users and do not upload automatically. Disable automatic Android cloud backup of SQLite data and verify the native configuration. Do not promise recovery after uninstalling without a user-managed backup; disclose actual practices in Play Console.
 
 ## Evolution

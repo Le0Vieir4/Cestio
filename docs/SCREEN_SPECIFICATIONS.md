@@ -17,6 +17,7 @@ All layouts are proposed design specifications; high-fidelity prototypes and dev
 | S11 History details | Read-only totals, planned vs actual fields, pending items, effective date | Duplicate as draft; no edits to original |
 | S12 Settings | Backup, privacy/about, theme preference if shipped | Export/import; no account controls |
 | S13 Backup restore | File picker, validation results, record summary, replacement warning | Cancel/confirm; safety backup and atomic restore; invalid file leaves data untouched |
+| S14 Tutorial (RF19) | Full-screen, scrollable introduction with three numbered steps, offline reassurance and one primary action | “Pular” or Android Back dismisses; “Criar primeira lista” opens S02. Replay from S12 returns to Settings. |
 
 ## Navigation
 

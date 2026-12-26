@@ -9,6 +9,7 @@ import { formatMoney, formatQuantity, subtotalCents, summarize } from '@/feature
 import { deleteList, duplicateList, getItems, getList, MissingPriceError, toggleItem,
   type ShoppingItem } from '@/features/shopping/repository';
 import { useShoppingData } from '@/features/shopping/use-shopping-data';
+import { ShoppingProgress } from '@/components/shopping-progress';
 import { useTheme } from '@/hooks/use-theme';
 
 type Filter = 'all' | 'pending' | 'checked';
@@ -77,6 +78,7 @@ export default function ListScreen() {
       <Text style={{ ...Typography.label, color: colors.financialSecondary }}>
         {totals.checkedCount} de {totals.totalCount} {totals.totalCount === 1 ? 'item marcado' : 'itens marcados'}
       </Text>
+      <ShoppingProgress checked={totals.checkedCount} total={totals.totalCount} onGreen />
     </View>
     <FlatList data={visible} keyExtractor={(item) => item.id}
       contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled"

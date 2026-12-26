@@ -1,4 +1,18 @@
-# Prototype validation — Android device pass
+# Prototype validation - Android device pass
+
+## Commercial Phase 1 checkpoint — December 2026
+
+Starting point: `cb0ebf9` plus local tutorial and planning changes. SDK 58.1.5, React Native 0.88.2, pnpm lockfile, Expo Go on Android 17 (2510DPC44G). The ten SDK version warnings were resolved. A scoped Worklets Metro config override matches the React Native CLI peer. The updated Router required `expo-symbols` for existing Android tab icons. Expo Doctor: 20/20 after alignment.
+
+RF15: used an isolated database and separate safety-file names with synthetic active and completed lists. Verified SQLite export and replacement, safety copy counts, explicit confirmation, return to Home with restored list and R$ 12,98 monthly total. Replaced an unsupported navigation reset with a targeted stack replacement and retested. Opened and canceled the Android share sheet and file picker. No file was sent to another app. Removed fixture code after validation.
+
+Pending: actual external-file round trip, interrupted Android process, storage pressure, maximum-size files, accessibility and both themes in a development build. Node tests cover an injected failure and disk reopen; this does not establish process-kill behavior on Android.
+
+## Tutorial follow-up (RF19, December 2026)
+
+Using Expo Go on a physical Android device with isolated SQLite databases, verified that the tutorial opened on first launch, “Criar primeira lista” opened S02, Back returned to Home, and replay from Ajustes returned there on Back. Back on first launch dismissed the tutorial and reopening showed Home. The checks below describe the earlier v1 build. Development-build migration, TalkBack, large text and full theme validation remain pending.
+
+## Original shopping flow pass
 
 Date: 2026-12-01. Status: functional prototype pass, not MVP or release acceptance.
 

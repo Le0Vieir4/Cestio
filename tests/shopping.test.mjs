@@ -5,7 +5,9 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 
-import { initialSchema } from '../src/db/migrations.ts';
+import { initialSchema, migrateDatabase } from '../src/db/migrations.ts';
+import { BackupError, decodeBackup, maxBackupBytes } from '../src/features/backup/format.ts';
+import { exportBackup, restoreBackup } from '../src/features/backup/storage.ts';
 import { parsePrice, parseQuantity, subtotalCents, summarize } from '../src/features/shopping/calculations.ts';
 import {
   addProductToList, archiveProduct, confirmPrices, createList, createProduct, deleteList, duplicateList,
@@ -19,6 +21,8 @@ function database(path = ':memory:') {
   sqlite.exec('PRAGMA foreign_keys = ON;');
   sqlite.exec(initialSchema);
   const db = {
+    async execAsync(sql) { sqlite.exec(sql); },
+    async withExclusiveTransactionAsync(task) { await db.withTransactionAsync(() => task(db)); },
     async getFirstAsync(sql, ...values) { return sqlite.prepare(sql).get(...values) ?? null; },
     async getAllAsync(sql, ...values) { return sqlite.prepare(sql).all(...values); },
     async runAsync(sql, ...values) {
@@ -33,6 +37,95 @@ function database(path = ':memory:') {
   };
   return { sqlite, db };
 }
+
+async function backupFixture(t) {
+  const { db, sqlite } = database();
+  t.after(() => sqlite.close());
+  sqlite.exec('PRAGMA user_version = 1');
+  await migrateDatabase(db);
+  const list = await createList(db, 'Feira');
+  const fruit = await registerAndAdd(db, list, { name: 'Maçã', unit: 'kg' }, '0,333', '');
+  await saveItem(db, fruit, { plannedQuantity: '0,333', estimatedPrice: '', actualQuantity: '0,335',
+    actualPrice: '5,00', check: true });
+  assert.equal((await getList(db, list)).status, 'in_progress');
+  const gift = await registerAndAdd(db, list, { name: 'Brinde', unit: 'un' }, '1', '0');
+  await toggleItem(db, gift);
+  await confirmPrices(db, list);
+  await registerAndAdd(db, list, { name: 'Café', unit: 'pct' }, '1', '');
+  await finalizeList(db, list, '2026-12-02');
+  const { product_id } = await db.getFirstAsync('SELECT product_id FROM shopping_list_items WHERE id = ?', fruit);
+  await archiveProduct(db, product_id);
+  await db.runAsync('UPDATE products SET name = ? WHERE id = ?', 'Maçã verde', product_id);
+  const active = await createList(db, 'Mercado');
+  const item = await registerAndAdd(db, active, { name: 'Sal', unit: 'un' }, '1', '2');
+  await toggleItem(db, item);
+  await toggleItem(db, item);
+  return { db, sqlite, list, json: await exportBackup(db) };
+}
+
+test('backup round trip preserves snapshots, unknown and zero prices, history guards and local settings', async t => {
+  const { db, sqlite, list, json } = await backupFixture(t);
+  const original = decodeBackup(json);
+  assert.equal('onboarding' in original, false);
+  await createList(db, 'Extra');
+  sqlite.exec('UPDATE onboarding SET dismissed = 1');
+  let safety;
+  await restoreBackup(db, json, async text => { safety = decodeBackup(text); });
+  assert.equal(safety.shopping_lists.length, 3);
+  const result = decodeBackup(await exportBackup(db));
+  assert.deepEqual({ ...result, exportedAt: original.exportedAt }, original);
+  assert.equal((await getMonthlyCartTotals(db, '2026-12')).get(list), 168);
+  assert.equal(sqlite.prepare('SELECT dismissed FROM onboarding').get().dismissed, 1);
+  assert.throws(() => sqlite.exec('DELETE FROM shopping_lists'), /read-only/);
+  assert.throws(() => sqlite.exec("UPDATE shopping_list_items SET snapshot_name = 'Outro'"), /immutable|read-only/);
+});
+
+test('invalid, oversized and inconsistent backups fail before any safety copy or live change', async t => {
+  const { db, json } = await backupFixture(t);
+  assert.throws(() => decodeBackup('{'), BackupError);
+  assert.throws(() => decodeBackup('á'.repeat(maxBackupBytes / 2 + 1)), /25 MiB/);
+  for (const mutate of [
+    data => data.version++,
+    data => data.products.push(data.products[0]),
+    data => data.shopping_lists[0].purchase_date = '2026-02-30',
+    data => data.products.length = 0,
+    data => data.shopping_list_items[0].actual_unit_price_cents = -1,
+    data => data.shopping_list_items[0].planned_quantity_milli = 0,
+    data => data.shopping_list_items.find(i => i.is_purchased).is_actual_price_confirmed = 0,
+    data => data.shopping_list_items.find(i => i.snapshot_purchase_unit === 'un').planned_quantity_milli = 500,
+  ]) {
+    const data = JSON.parse(json);
+    mutate(data);
+    await assert.rejects(restoreBackup(db, JSON.stringify(data), async () => assert.fail()), BackupError);
+  }
+});
+
+test('failed safety copy or interrupted replacement rolls back tables, indexes and history guards on disk', async t => {
+  const { json } = await backupFixture(t);
+  const dir = mkdtempSync(join(tmpdir(), 'cestio-restore-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, 'trial.db');
+  const { db, sqlite } = database(path);
+  try {
+    sqlite.exec('PRAGMA user_version = 1');
+    await migrateDatabase(db);
+    await restoreBackup(db, json, async () => {});
+    await createList(db, 'Keep');
+    await assert.rejects(restoreBackup(db, json, async () => { throw new Error('No space'); }), /No space/);
+    const run = db.runAsync;
+    db.runAsync = async (sql, ...args) => {
+      if (sql.startsWith('INSERT INTO shopping_list_items')) throw new Error('Interrupted');
+      return run(sql, ...args);
+    };
+    await assert.rejects(restoreBackup(db, json, async () => {}), /Interrupted/);
+  } finally { sqlite.close(); }
+  const reopened = new DatabaseSync(path);
+  try {
+    assert.equal(reopened.prepare('SELECT count(*) AS n FROM shopping_lists').get().n, 3);
+    assert.equal(reopened.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
+    assert.throws(() => reopened.exec('DELETE FROM shopping_lists'), /read-only/);
+  } finally { reopened.close(); }
+});
 
 test('fixed-precision quantities, half-up per-item rounding and partial totals', () => {
   assert.equal(parseQuantity('0,333', 'kg'), 333);

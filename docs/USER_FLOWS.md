@@ -14,7 +14,11 @@ Four tabs: Home, Products, History, Settings. Detail screens use stack navigatio
 | Products | Search, categories, registration, editing, archiving | Product details |
 | Finalization | Review, pending items, unreviewed prices, effective date | History |
 | History | Month selector, total, purchases, duplication | Read-only details |
-| Settings | Preferences, backup, privacy, about | Import/export |
+| Settings | Preferences, backup, privacy, about, “Como usar o Cestio” | Import/export or tutorial replay |
+
+### First launch (RF19)
+
+After SQLite initialization, show S14 over Home for an empty installation. “Pular” and Android Back save dismissal and reveal Home. “Criar primeira lista” saves dismissal and opens the existing form; cancel returns to Home. If the write fails, keep the tutorial open and allow retry. Closing the app before choosing leaves the tutorial pending. Replay from Ajustes returns there without changing the preference.
 
 ## Main flow
 

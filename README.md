@@ -17,6 +17,8 @@ Cestio is an Android shopping companion for everyday grocery trips in Brazil. Pl
 
 ### A typical shopping trip
 
+On first launch, a short tutorial introduces these steps. Tap **Criar primeira lista** to start or **Pular** to go to Home. Revisit it anytime from **Ajustes → Como usar o Cestio**.
+
 1. Create a list and add products with planned quantities and optional estimated prices.
 2. At the store, mark items as they go into the cart. Enter a price before checking an item whose price is unknown.
 3. Adjust purchased quantities or prices when they differ from the plan. The cart total reflects checked items only.
@@ -35,7 +37,7 @@ The linked APK is **build 1 from December 1, 2026** ([build details](https://exp
 
 Shopping lists, products, and completed purchases are stored in SQLite on the device. The core shopping workflow is designed to work without an account or a network connection. Money is calculated in cents, quantities use fixed precision, and each item's subtotal is rounded before totals are added. Completed purchases are read-only.
 
-Manual backup and restoration are **not yet available** in the preview. Android automatic app-data backup is disabled, so uninstalling the app can remove local records. Cestio does not use a backend or synchronization in this version.
+The current source adds **Ajustes → Exportar backup** and **Restaurar arquivo**. The older preview APK predates these controls. Save the unencrypted JSON file somewhere trusted outside the device. Restoration replaces all shopping records after confirmation. **Recuperar cópia anterior** opens the private safety copy from the last replacement. Android automatic app-data backup is disabled; uninstalling removes local records and the safety copy. Cestio does not use a backend or synchronization.
 
 ## Release status
 
@@ -62,6 +64,7 @@ pnpm lint
 
 - [Product requirements](docs/PRD.md), [business rules](docs/BUSINESS_RULES.md), [data model](docs/DATA_MODEL.md), and [user flows](docs/USER_FLOWS.md)
 - [Architecture](docs/ARCHITECTURE.md), [technology stack](docs/TECH_STACK.md), and [roadmap](docs/ROADMAP.md)
+- [Commercial strategy](docs/COMMERCIAL_STRATEGY.md) and [Phase 1 Android release plan](docs/COMMERCIAL_PHASE_1.md)
 - [Design system](docs/DESIGN_SYSTEM.md), [screen specifications](docs/SCREEN_SPECIFICATIONS.md), and [UX guidelines](docs/UX_GUIDELINES.md)
 - [Brand guidelines](docs/BRAND_GUIDELINES.md), [component contracts](docs/COMPONENTS.md), and [prototype validation](docs/PROTOTYPE_VALIDATION.md)
 - [Product context](PRODUCT.md), [design context](DESIGN.md), [agent tooling](docs/AGENT_TOOLING.md), and [repository instructions](AGENTS.md)
