@@ -8,12 +8,14 @@ import test from 'node:test';
 import { initialSchema, migrateDatabase } from '../src/db/migrations.ts';
 import { BackupError, decodeBackup, maxBackupBytes } from '../src/features/backup/format.ts';
 import { exportBackup, restoreBackup } from '../src/features/backup/storage.ts';
+import { productLabel } from '../src/features/shopping/products.ts';
 import { parsePrice, parseQuantity, subtotalCents, summarize } from '../src/features/shopping/calculations.ts';
 import {
   addProductToList, archiveProduct, confirmPrices, createList, createProduct, deleteList, duplicateList,
   finalizeList, getActiveLists, getCatalogProducts, getHistory, getItemForProduct, getItems,
   getLatestPrice, getList, getMonthlyCartTotals, getProducts, increasePlannedQuantity,
   MissingPriceError, registerAndAdd, saveItem, toggleItem,
+  archivedListProducts, editProduct, getProduct, reactivateProduct,
 } from '../src/features/shopping/repository.ts';
 
 function database(path = ':memory:') {
@@ -249,6 +251,77 @@ test('confirmed changes survive closing and reopening the local SQLite file', as
     assert.equal(summarize(rows).cartCents, 333);
     reopened.close();
   } finally { rmSync(directory, { recursive: true, force: true }); }
+});
+
+test('catalog corrections preserve snapshots; brand, package and unit changes create separate variants', async t => {
+  const { db, sqlite } = database();
+  t.after(() => sqlite.close());
+  const original = { name: 'Café', brand: 'Serra', unit: 'un', packageSize: '0,500', packageUnit: 'kg' };
+  const id = await createProduct(db, original);
+  const list = await createList(db, 'Feira');
+  await addProductToList(db, list, id, '1', '');
+  const correction = { ...original, name: 'Café moído', category: 'Bebidas', packageSize: '0.5' };
+  assert.equal(await editProduct(db, id, correction), id);
+  assert.equal((await getProduct(db, id)).category, 'Bebidas');
+  assert.equal(productLabel((await getItems(db, list))[0]), 'Café · Serra · 0,5 kg');
+  for (const change of [{ brand: 'Vale' }, { unit: 'pct' }, { packageSize: '1' }, { packageUnit: 'g' }, { packageSize: '' }]) {
+    assert.notEqual(await editProduct(db, id, { ...correction, ...change }), id);
+  }
+  assert.equal(productLabel(await getProduct(db, id)), 'Café moído · Serra · 0,5 kg');
+  for (const packageSize of ['0', '-5', '1,0001', 'NaN']) {
+    await assert.rejects(editProduct(db, id, { ...correction, packageSize }), /embalagem/);
+  }
+  assert.equal((await getProducts(db)).length, 6);
+  await archiveProduct(db, id);
+  assert.deepEqual((await getCatalogProducts(db, 'Serra', true)).map(p => p.id), [id]);
+  await assert.rejects(editProduct(db, id, original), /Reative/);
+  await reactivateProduct(db, id);
+  assert.equal((await getProduct(db, id)).archived_at, null);
+});
+
+test('mixed replacement and reactivation use target prices, preserve history and create unchecked drafts', async t => {
+  const { db, list, json } = await backupFixture(t);
+  const original = await getItems(db, list);
+  const [fruit] = await archivedListProducts(db, list);
+  const gift = original.find(i => i.snapshot_name === 'Brinde');
+  await archiveProduct(db, gift.product_id);
+  const replacement = await createProduct(db, { name: 'Pera', unit: 'kg' });
+  const other = await createList(db, 'Outra');
+  await toggleItem(db, await addProductToList(db, other, replacement, '1', '7,50'));
+  await confirmPrices(db, other);
+  await finalizeList(db, other);
+  const choices = new Map([[fruit.id, replacement], [gift.product_id, gift.product_id]]);
+  const copy = await duplicateList(db, list, choices);
+  assert.equal((await getList(db, copy)).status, 'draft');
+  const rows = await getItems(db, copy);
+  assert.equal(rows.length, 3);
+  assert.ok(rows.every(i => !i.is_purchased && i.actual_unit_price_cents === null));
+  const pear = rows.find(i => i.product_id === replacement);
+  assert.equal(pear.estimated_unit_price_cents, 750);
+  assert.equal(pear.planned_quantity_milli, 333);
+  assert.equal(rows.find(i => i.product_id === gift.product_id).estimated_unit_price_cents, 0);
+  assert.ok((await getProduct(db, fruit.id)).archived_at);
+  assert.equal((await getProduct(db, gift.product_id)).archived_at, null);
+  assert.deepEqual(await getItems(db, list), original);
+  assert.equal(decodeBackup(json).shopping_lists.length + 2, decodeBackup(await exportBackup(db)).shopping_lists.length);
+});
+
+test('duplicate targets, incompatible units and interrupted writes leave the catalog and list unchanged', async t => {
+  const { db, sqlite } = database();
+  t.after(() => sqlite.close());
+  const list = await createList(db, 'Semana');
+  const first = await createProduct(db, { name: 'Arroz', unit: 'un' });
+  const second = await createProduct(db, { name: 'Feijão', unit: 'un' });
+  const third = await createProduct(db, { name: 'Banana', unit: 'kg' });
+  for (const id of [first, second]) await addProductToList(db, list, id, '1', '4,99');
+  await archiveProduct(db, first);
+  await assert.rejects(duplicateList(db, list, new Map([[first, second]])), /já está/);
+  await assert.rejects(duplicateList(db, list, new Map([[first, third]])), /mesma unidade/);
+  sqlite.exec(`CREATE TRIGGER fail_copy BEFORE INSERT ON shopping_list_items
+    BEGIN SELECT RAISE(ABORT, 'interrupted'); END;`);
+  await assert.rejects(duplicateList(db, list, new Map([[first, first]])), /interrupted/);
+  assert.equal((await getActiveLists(db)).length, 1);
+  assert.deepEqual((await archivedListProducts(db, list)).map(p => p.id), [first]);
 });
 
 test('archiving excludes a product from the catalog and blocks duplication without changing history', async () => {

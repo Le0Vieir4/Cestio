@@ -10,8 +10,8 @@ All layouts are proposed design specifications; high-fidelity prototypes and dev
 | S04 Add product sheet | Search, matches, last confirmed price, register-new CTA | Select existing, duplicate warning, quantity/estimated price; empty catalog/results |
 | S05 Product registration | Name, purchase unit, optional brand/category/package pair | Save product and list item atomically when invoked from list; validation; cancel |
 | S06 Item editor | Product identity, clearly labeled planned or actual fields, unit price, subtotal | Save/cancel; explicit check for pending item; preserve planning when editing actuals |
-| S07 Catalog | Header, add, search, category filter if included, compact product rows | Open details, edit, archive; no history and empty states |
-| S08 Product details | Identity, packaging, last confirmed price and date if known | Edit or archive; no advanced analytics in MVP |
+| S07 Catalog | Header, add, search, “Ativos” / “Arquivados”, compact rows with variant details | Open details; no price history, empty and no-match states |
+| S08 Product details | Identity, packaging, last confirmed price and date if known | Edit, confirm a separate variant, archive or reactivate |
 | S09 Finalization | Cart total, planned difference, checked/pending count, unreviewed prices, effective date | Review/confirm prices, return to edit, confirm finalization; disable empty purchase per proposed rule |
 | S10 History | Month picker, total for effective date period, finalized purchase rows | Open details, duplicate; empty period |
 | S11 History details | Read-only totals, planned vs actual fields, pending items, effective date | Duplicate as draft; no edits to original |

@@ -6,6 +6,7 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import { ActionButton, Body, Choices, Divider, ErrorMessage, Field, Heading, Screen, Section } from '@/components/shopping-ui';
 import { Spacing, Typography } from '@/constants/theme';
 import { formatMoney, formatQuantity, parseQuantity, priceInput, type PurchaseUnit } from '@/features/shopping/calculations';
+import { packageUnits, productLabel, type PackageUnit } from '@/features/shopping/products';
 import { addProductToList, getItemForProduct, getLatestPrice, getProducts, increasePlannedQuantity, registerAndAdd,
   type Product, type ShoppingItem } from '@/features/shopping/repository';
 import { useShoppingData } from '@/features/shopping/use-shopping-data';
@@ -28,6 +29,8 @@ export default function AddItemScreen() {
   const [brand, setBrand] = useState('');
   const [category, setCategory] = useState('');
   const [unit, setUnit] = useState<PurchaseUnit>('un');
+  const [packageSize, setPackageSize] = useState('');
+  const [packageUnit, setPackageUnit] = useState<PackageUnit>('g');
   const [quantity, setQuantity] = useState('1');
   const [price, setPrice] = useState('');
   const [priceDate, setPriceDate] = useState('');
@@ -57,7 +60,7 @@ export default function AddItemScreen() {
   function offerIncrease(existing: ShoppingItem, product: Product) {
     const additional = formatQuantity(parseQuantity(quantity, existing.snapshot_purchase_unit), existing.snapshot_purchase_unit);
     Alert.alert('Produto já está na lista',
-      `${product.name} já foi adicionado. Somar ${additional} ao planejado? O preço estimado atual será mantido.`, [
+      `${productLabel(product)} já foi adicionado. Somar ${additional} ao planejado? O preço estimado atual será mantido.`, [
         { text: 'Cancelar', style: 'cancel' },
         { text: 'Editar item', onPress: () => router.replace({ pathname: '/item/[id]', params: { id: existing.id } }) },
         { text: 'Somar quantidade', onPress: () => {
@@ -81,7 +84,7 @@ export default function AddItemScreen() {
         }
         await addProductToList(db, listId, selected.id, quantity, price);
       }
-      else if (registerNew) await registerAndAdd(db, listId, { name, brand, category, unit }, quantity, price);
+      else if (registerNew) await registerAndAdd(db, listId, { name, brand, category, unit, packageSize, packageUnit }, quantity, price);
       else throw new Error('Selecione um produto ou cadastre um novo.');
       router.back();
     } catch (cause) {
@@ -100,17 +103,17 @@ export default function AddItemScreen() {
 
   return <Screen>
     <Stack.Screen options={{ title: 'Adicionar produto' }} />
-    <Heading>{selected ? selected.name : registerNew ? 'Novo produto' : 'Encontre um produto'}</Heading>
+    <Heading>{selected ? productLabel(selected) : registerNew ? 'Novo produto' : 'Encontre um produto'}</Heading>
     {!selected && !registerNew && <>
       <Field label="Buscar no catálogo" value={query} onChangeText={setQuery} placeholder="Nome ou marca" testID="product-search" />
       {loadError && <ErrorMessage message={loadError} onRetry={() => void refresh()} />}
       {products?.length ? <Section>
         {products.map((product, index) => <View key={product.id} style={{ gap: Spacing.three }}>
           {index > 0 && <Divider />}
-          <Pressable testID={`select-${product.id}`} accessibilityRole="button" accessibilityLabel={`Selecionar ${product.name}${product.brand ? `, ${product.brand}` : ''}`}
+          <Pressable testID={`select-${product.id}`} accessibilityRole="button" accessibilityLabel={`Selecionar ${productLabel(product)}, por ${product.purchase_unit}`}
             onPress={() => void choose(product)} style={{ minHeight: 56, justifyContent: 'center' }}>
-            <Text style={{ ...Typography.body, color: colors.textPrimary }}>{product.name}</Text>
-            <Text style={{ ...Typography.label, color: colors.textSecondary }}>{product.brand ?? product.purchase_unit}</Text>
+            <Text style={{ ...Typography.body, color: colors.textPrimary }}>{productLabel(product)}</Text>
+            <Text style={{ ...Typography.label, color: colors.textSecondary }}>Compra por {product.purchase_unit}</Text>
           </Pressable>
         </View>)}
       </Section> : <Body muted>{query ? 'Nenhum produto encontrado.' : 'O catálogo está vazio. Cadastre o primeiro produto.'}</Body>}
@@ -124,9 +127,12 @@ export default function AddItemScreen() {
       <Field label="Marca (opcional)" value={brand} onChangeText={setBrand} />
       <Field label="Categoria (opcional)" value={category} onChangeText={setCategory} />
       <Choices label="Unidade de compra" value={unit} onChange={setUnit} options={units} />
+      <Field label="Conteúdo da embalagem (opcional)" value={packageSize} onChangeText={setPackageSize}
+        keyboardType="decimal-pad" placeholder="Ex.: 500" />
+      {!!packageSize.trim() && <Choices label="Unidade da embalagem" value={packageUnit} onChange={setPackageUnit}
+        options={packageUnits.map(value => ({ value, label: value }))} />}
     </>}
     {(selected || registerNew) && <>
-      {selected && <Body muted>{selected.brand ? `${selected.brand} · ` : ''}{selected.purchase_unit}</Body>}
       <Field label={`Quantidade planejada (${selected?.purchase_unit ?? unit})`} value={quantity}
         onChangeText={setQuantity} keyboardType="decimal-pad" testID="planned-quantity" />
       <Field label={`Preço estimado por ${selected?.purchase_unit ?? unit} (R$, opcional)`}

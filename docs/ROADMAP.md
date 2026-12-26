@@ -42,7 +42,7 @@ The December 2026 prototype validation found that the cart summary scrolled out 
 - [ ] Finalization and history.
 - [ ] [Backup and restoration](BACKUP.md) implemented; complete external-file and Android recovery acceptance.
 
-Functional prototype evidence: list creation/editing, hybrid product registration, independent planned/actual edits, checking, partial totals, pending-item finalization, monthly history and duplication worked on the connected Android phone. Node SQLite tests cover calculations, transactions and disk reopen. The remaining MVP work includes backup/restore acceptance, full catalog editing and archived-product resolution, deeper accessibility/offline checks and native development-build validation.
+Functional prototype evidence: list creation/editing, hybrid product registration, independent planned/actual edits, checking, partial totals, pending-item finalization, monthly history and duplication worked on the connected Android phone. Node SQLite tests cover calculations, transactions and disk reopen. Catalog editing, variant creation and archived-product resolution are implemented. Remaining MVP work includes catalog and backup/restore acceptance, deeper accessibility/offline checks and native development-build validation.
 
 ## Phase 5 — Validation and release
 

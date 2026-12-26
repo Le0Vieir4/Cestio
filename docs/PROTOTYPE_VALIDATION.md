@@ -1,5 +1,11 @@
 # Prototype validation - Android device pass
 
+## Catalog and duplication — December 2026
+
+RF03–05, RF13–14: on Android 17 in Expo Go, used an isolated SQLite database with a synthetic archived 500 g product and a 250 g alternative. Chose the replacement, canceled the review, then repeated and confirmed. Verified the new draft showed the substitute, 0 of 1 checked, two planned units and the previous R$ 15,00 estimate. Removed the fixture code after testing.
+
+Node SQLite tests cover corrections, variants, archived search, reactivation, mixed choices on completed purchases, price selection, conflicting targets, incompatible units and injected write failure. Device testing of the editor, reactivation, history entry point, accessibility and both themes remains pending.
+
 ## Commercial Phase 1 checkpoint — December 2026
 
 Starting point: `cb0ebf9` plus local tutorial and planning changes. SDK 58.1.5, React Native 0.88.2, pnpm lockfile, Expo Go on Android 17 (2510DPC44G). The ten SDK version warnings were resolved. A scoped Worklets Metro config override matches the React Native CLI peer. The updated Router required `expo-symbols` for existing Android tab icons. Expo Doctor: 20/20 after alignment.

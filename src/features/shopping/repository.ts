@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { localDate, parsePrice, parseQuantity, subtotalCents, type PurchaseUnit } from './calculations.ts';
+import { changesVariant, packageDetails, type PackageUnit } from './products.ts';
 
 export type ShoppingList = {
   id: string;
@@ -21,7 +22,7 @@ export type Product = {
   category: string | null;
   purchase_unit: PurchaseUnit;
   package_size_milli: number | null;
-  package_unit: string | null;
+  package_unit: PackageUnit | null;
   archived_at: string | null;
 };
 
@@ -43,6 +44,8 @@ export type ShoppingItem = {
   purchased_at: string | null;
   snapshot_name: string;
   snapshot_brand: string | null;
+  snapshot_package_size_milli: number | null;
+  snapshot_package_unit: PackageUnit | null;
   snapshot_purchase_unit: PurchaseUnit;
   created_at: string;
 };
@@ -52,6 +55,8 @@ export type ProductInput = {
   brand?: string;
   category?: string;
   unit: PurchaseUnit;
+  packageSize?: string;
+  packageUnit?: PackageUnit;
 };
 
 const now = () => new Date().toISOString();
@@ -131,10 +136,10 @@ export async function getProducts(db: SQLiteDatabase, query = ''): Promise<Produ
     ORDER BY name COLLATE NOCASE, brand COLLATE NOCASE, id`, search, search);
 }
 
-export async function getCatalogProducts(db: SQLiteDatabase, query = ''): Promise<CatalogProduct[]> {
+export async function getCatalogProducts(db: SQLiteDatabase, query = '', archived = false): Promise<CatalogProduct[]> {
   const search = `%${query.trim().replace(/[\\%_]/g, '\\$&')}%`;
   return db.getAllAsync<CatalogProduct>(`WITH matched AS (
-    SELECT * FROM products WHERE archived_at IS NULL
+    SELECT * FROM products WHERE (archived_at IS NOT NULL) = ?
       AND (name LIKE ? ESCAPE '\\' OR brand LIKE ? ESCAPE '\\')
   ), ranked AS (
     SELECT i.product_id, i.actual_unit_price_cents AS price, l.purchase_date AS date,
@@ -146,7 +151,7 @@ export async function getCatalogProducts(db: SQLiteDatabase, query = ''): Promis
   )
   SELECT p.*, ranked.price AS latest_price_cents, ranked.date AS latest_price_date
   FROM matched p LEFT JOIN ranked ON ranked.product_id = p.id AND ranked.position = 1
-  ORDER BY p.name COLLATE NOCASE, p.brand COLLATE NOCASE, p.id`, search, search);
+  ORDER BY p.name COLLATE NOCASE, p.brand COLLATE NOCASE, p.id`, archived ? 1 : 0, search, search);
 }
 
 export async function getProduct(db: SQLiteDatabase, id: string): Promise<Product> {
@@ -158,14 +163,31 @@ export async function getProduct(db: SQLiteDatabase, id: string): Promise<Produc
 async function insertProduct(db: SQLiteDatabase, input: ProductInput): Promise<string> {
   const id = await newId(db);
   const timestamp = now();
-  await db.runAsync(`INSERT INTO products (id, name, brand, category, purchase_unit, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?)`, id, requiredName(input.name), input.brand?.trim() || null,
-    input.category?.trim() || null, input.unit, timestamp, timestamp);
+  const pack = packageDetails(input);
+  await db.runAsync(`INSERT INTO products (id, name, brand, category, purchase_unit,
+    package_size_milli, package_unit, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, requiredName(input.name), input.brand?.trim() || null,
+    input.category?.trim() || null, input.unit, pack.size, pack.unit, timestamp, timestamp);
   return id;
 }
 
 export async function createProduct(db: SQLiteDatabase, input: ProductInput): Promise<string> {
   return insertProduct(db, input);
+}
+
+export async function editProduct(db: SQLiteDatabase, id: string, input: ProductInput): Promise<string> {
+  const product = await getProduct(db, id);
+  if (product.archived_at) throw new Error('Reative o produto antes de editar.');
+  if (changesVariant(product, input)) return insertProduct(db, input);
+  const result = await db.runAsync(`UPDATE products SET name = ?, category = ?, updated_at = ?
+    WHERE id = ? AND archived_at IS NULL`, requiredName(input.name), input.category?.trim() || null, now(), id);
+  if (!result.changes) throw new Error('Não foi possível atualizar o produto.');
+  return id;
+}
+
+export async function reactivateProduct(db: SQLiteDatabase, id: string) {
+  const result = await db.runAsync('UPDATE products SET archived_at = NULL, updated_at = ? WHERE id = ? AND archived_at IS NOT NULL', now(), id);
+  if (!result.changes) throw new Error('O produto não está mais arquivado.');
 }
 
 export async function archiveProduct(db: SQLiteDatabase, id: string): Promise<void> {
@@ -330,19 +352,37 @@ export async function finalizeList(db: SQLiteDatabase, id: string, date = localD
   });
 }
 
-export async function duplicateList(db: SQLiteDatabase, id: string): Promise<string> {
-  const source = await getList(db, id);
-  const items = await getItems(db, id);
-  for (const item of items) {
-    const product = await getProduct(db, item.product_id);
-    if (product.archived_at) throw new Error(`Reative ${product.name} antes de duplicar esta lista.`);
-  }
+export async function archivedListProducts(db: SQLiteDatabase, listId: string) {
+  return db.getAllAsync<Product>(`SELECT p.* FROM products p JOIN shopping_list_items i ON i.product_id = p.id
+    WHERE i.shopping_list_id = ? AND p.archived_at IS NOT NULL ORDER BY p.name, p.id`, listId);
+}
+
+// Mapping an archived ID to itself explicitly requests reactivation.
+export async function duplicateList(db: SQLiteDatabase, id: string, choices: ReadonlyMap<string, string> = new Map()): Promise<string> {
   let newListId = '';
   await db.withTransactionAsync(async () => {
-    newListId = await createList(db, `${source.name} (cópia)`, source.description ?? '');
+    const source = await getList(db, id);
+    const items = await getItems(db, id);
+    const targets = new Set<string>();
+    const resolved: { item: ShoppingItem; product: Product }[] = [];
     for (const item of items) {
-      const suggestion = await getLatestPrice(db, item.product_id);
-      const product = await getProduct(db, item.product_id);
+      const original = await getProduct(db, item.product_id);
+      const target = choices.get(original.id);
+      if (original.archived_at && !target) throw new Error(`Reative ${original.name} ou escolha um substituto.`);
+      if (!original.archived_at && target) throw new Error('O catálogo mudou. Tente duplicar novamente.');
+      const product = target && target !== original.id ? await getProduct(db, target) : original;
+      if (product.archived_at && product.id !== original.id) throw new Error('O substituto está arquivado.');
+      if (product.purchase_unit !== item.snapshot_purchase_unit) throw new Error('Escolha a mesma unidade de compra.');
+      if (targets.has(product.id)) throw new Error('Esse produto já está na lista.');
+      targets.add(product.id);
+      resolved.push({ item, product });
+    }
+    for (const { product } of resolved) {
+      if (product.archived_at) await reactivateProduct(db, product.id);
+    }
+    newListId = await createList(db, `${source.name} (cópia)`, source.description ?? '');
+    for (const { item, product } of resolved) {
+      const suggestion = await getLatestPrice(db, product.id);
       const timestamp = now();
       await db.runAsync(`INSERT INTO shopping_list_items
         (id, product_id, shopping_list_id, planned_quantity_milli, estimated_unit_price_cents,

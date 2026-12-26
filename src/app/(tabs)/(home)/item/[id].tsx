@@ -1,5 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { productLabel } from '@/features/shopping/products';
 import { useCallback, useState } from 'react';
 import { Alert, View } from 'react-native';
 
@@ -59,8 +60,7 @@ function ItemEditor({ item }: { item: ShoppingItem }) {
   const unit = item.snapshot_purchase_unit;
   return <Screen>
     <Stack.Screen options={{ title: 'Editar item' }} />
-    <Heading>{item.snapshot_name}</Heading>
-    {item.snapshot_brand && <Body muted>{item.snapshot_brand}</Body>}
+    <Heading>{productLabel(item)}</Heading>
     <Section>
       <Heading>Planejado</Heading>
       <Field label={`Quantidade planejada (${unit})`} value={plannedQuantity} onChangeText={setPlannedQuantity}

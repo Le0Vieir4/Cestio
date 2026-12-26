@@ -9,6 +9,7 @@ Cestio is an Android shopping companion for everyday grocery trips in Brazil. Pl
 ## Shop with a clearer picture
 
 - **Plan ahead.** Create and edit multiple lists, add products from a searchable catalog, or register a new product directly from a list.
+- **Manage products.** Correct names and categories, distinguish brands and package sizes, and reactivate archived products or replace them when copying a list.
 - **Keep the cart in view.** Check or uncheck items with one tap. The cart amount stays visible as you scroll, alongside planned, remaining, and projected totals in the list.
 - **Record what happened.** Planned and purchased quantities and prices stay separate. You can correct the actual values without changing the original plan.
 - **Know what is missing.** An unknown price is shown as unknown, not as R$ 0,00. Estimates with missing prices are labeled as partial.
@@ -41,7 +42,7 @@ The current source adds **Ajustes → Exportar backup** and **Restaurar arquivo*
 
 ## Release status
 
-**Internal preview — not a Google Play production release.** The shopping workflow has been exercised on a physical Android phone, including a 30-item list, theme and text-size checks, and recovery after an Expo Go restart without internet. The follow-up cart and navigation changes were also checked on-device. A native development-build pass, full accessibility and one-handed review, backup/restore, complete product editing, and production assets remain on the [roadmap](docs/ROADMAP.md). See the [validation report](docs/PROTOTYPE_VALIDATION.md) for evidence and limitations.
+**Internal preview — not a Google Play production release.** The shopping workflow has been exercised on a physical Android phone, including a 30-item list, theme and text-size checks, and recovery after an Expo Go restart without internet. The follow-up cart and navigation changes were also checked on-device. A native development-build pass, full accessibility and one-handed review, catalog and backup acceptance, and production assets remain on the [roadmap](docs/ROADMAP.md). See the [validation report](docs/PROTOTYPE_VALIDATION.md) for evidence and limitations.
 
 ## Develop locally
 

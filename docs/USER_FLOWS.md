@@ -20,6 +20,12 @@ Four tabs: Home, Products, History, Settings. Detail screens use stack navigatio
 
 After SQLite initialization, show S14 over Home for an empty installation. “Pular” and Android Back save dismissal and reveal Home. “Criar primeira lista” saves dismissal and opens the existing form; cancel returns to Home. If the write fails, keep the tutorial open and allow retry. Closing the app before choosing leaves the tutorial pending. Replay from Ajustes returns there without changing the preference.
 
+### Product maintenance and reuse (RF03–05, RF13–14)
+
+In Produtos, search Ativos or Arquivados by name or brand. Open a product to review its purchase unit, package and latest confirmed price. Name corrections and category changes affect the catalog only. Confirming a change of brand, purchase unit or packaging creates a separate active variant with independent price history. The original stays available. Both catalog and quick registration accept optional package contents.
+
+When duplicating an active list or purchase, resolve archived products one at a time. Reactivate the original or select an unused active replacement in the same purchase unit. Review the choices before creating the draft; cancellation or Android Back discards them. After confirmation, reactivations and draft creation commit together. Check estimates when replacing a package: the new product's latest confirmed price takes precedence, with the source estimate as fallback (RN07).
+
 ## Main flow
 
 Home → New list → Active list → Search product → Select existing or register new → Enter quantity and optional estimated price → Save → Repeat → Check items → Edit values when needed → Finalize → Review → Confirm → History.

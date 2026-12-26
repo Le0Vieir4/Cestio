@@ -2,7 +2,7 @@
 
 **Goal:** a Brazilian shopper can plan, complete, recover and repeat a grocery trip independently, even offline. This plan closes outstanding work in [engineering phases 2–5](ROADMAP.md). It does not authorize publishing, new dependencies or external services.
 
-**Baseline:** the [prototype report](PROTOTYPE_VALIDATION.md) covers core shopping and tutorial flows in Expo Go. Schema v2 stores tutorial dismissal separately from shopping data. Product editing, archived-item resolution, backup/restore, production assets and native release acceptance remain open.
+**Baseline:** the [prototype report](PROTOTYPE_VALIDATION.md) covers core shopping and tutorial flows in Expo Go. Schema v2 stores tutorial dismissal separately from shopping data. Product editing, archived-item resolution and backup/restore are implemented with release validation pending. Production assets and native release acceptance remain open.
 
 ## First work package: reliability and recovery
 

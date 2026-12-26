@@ -6,7 +6,9 @@ import { Alert, FlatList, Pressable, Text, View } from 'react-native';
 import { ActionButton, Body, Choices, ErrorMessage, LoadingScreen } from '@/components/shopping-ui';
 import { Spacing, Typography } from '@/constants/theme';
 import { formatMoney, formatQuantity, subtotalCents, summarize } from '@/features/shopping/calculations';
-import { deleteList, duplicateList, getItems, getList, MissingPriceError, toggleItem,
+import { DuplicateList } from '@/components/duplicate-list';
+import { productLabel } from '@/features/shopping/products';
+import { deleteList, getItems, getList, MissingPriceError, toggleItem,
   type ShoppingItem } from '@/features/shopping/repository';
 import { useShoppingData } from '@/features/shopping/use-shopping-data';
 import { ShoppingProgress } from '@/components/shopping-progress';
@@ -44,15 +46,6 @@ export default function ListScreen() {
         void deleteList(db, id).then(() => router.replace('/')).catch((cause) => setActionError(cause.message));
       } },
     ]);
-  }
-
-  async function duplicate() {
-    setBusy(true);
-    try {
-      const created = await duplicateList(db, id);
-      router.push({ pathname: '/list/[id]', params: { id: created } });
-    } catch (cause) { setActionError(cause instanceof Error ? cause.message : 'Não foi possível duplicar.'); }
-    finally { setBusy(false); }
   }
 
   if (!data && !error) return <LoadingScreen />;
@@ -108,7 +101,7 @@ export default function ListScreen() {
         return <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.five,
           backgroundColor: colors.surface, borderBottomWidth: 1, borderColor: colors.borderSubtle }}>
           <Pressable testID={`check-${item.id}`} accessibilityRole="checkbox" accessibilityState={{ checked, disabled: busy }}
-            accessibilityLabel={`${checked ? 'Desmarcar' : 'Marcar'} ${item.snapshot_name}`}
+            accessibilityLabel={`${checked ? 'Desmarcar' : 'Marcar'} ${productLabel(item)}`}
             disabled={busy} onPress={() => void check(item)}
             style={{ width: 52, minHeight: 64, justifyContent: 'center' }}>
             <View style={{ width: 26, height: 26, borderRadius: 7, borderWidth: 2,
@@ -119,11 +112,11 @@ export default function ListScreen() {
                 borderRadius: 3 }} />}
             </View>
           </Pressable>
-          <Pressable testID={`edit-${item.id}`} accessibilityRole="button" accessibilityLabel={`Editar ${item.snapshot_name}`}
+          <Pressable testID={`edit-${item.id}`} accessibilityRole="button" accessibilityLabel={`Editar ${productLabel(item)}`}
             onPress={() => router.push({ pathname: '/item/[id]', params: { id: item.id } })}
             style={{ flex: 1, minHeight: 72, justifyContent: 'center', paddingVertical: Spacing.two,
               gap: Spacing.one }}>
-            <Text style={{ ...Typography.body, fontWeight: '600', color: colors.textPrimary }}>{item.snapshot_name}</Text>
+            <Text style={{ ...Typography.body, fontWeight: '600', color: colors.textPrimary }}>{productLabel(item)}</Text>
             <Text style={{ ...Typography.label, color: colors.textSecondary }}>
               {formatQuantity(quantity ?? item.planned_quantity_milli, item.snapshot_purchase_unit)}
               {' · '}{price === null ? 'Preço não informado' : formatMoney(price) + '/' + item.snapshot_purchase_unit}
@@ -148,10 +141,7 @@ export default function ListScreen() {
           style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: Spacing.two }}>
           <Text style={{ color: colors.actionPrimary }}>Editar lista</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" onPress={() => void duplicate()}
-          style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: Spacing.two }}>
-          <Text style={{ color: colors.actionPrimary }}>Duplicar</Text>
-        </Pressable>
+        <DuplicateList id={id} items={items} disabled={busy} />
         <Pressable accessibilityRole="button" onPress={remove}
           style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: Spacing.two }}>
           <Text style={{ color: colors.error }}>Excluir</Text>
