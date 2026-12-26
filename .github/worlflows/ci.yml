@@ -1,0 +1,21 @@
+- name: Setup Node
+  uses: actions/setup-node@v7
+  with:
+    node-version: 22
+
+- name: Setup Pnpm
+  uses: pnpm/actions-setup@v4
+  with:
+    version: 10
+
+- name: Install Dependencies
+  run: pnpm install --frozen-lockfile
+
+- name: TypeScript
+  run: pnpm exec tsc --noEmit --incremental false
+
+- name: Lint
+  run: pnpm lint
+
+- name: Database tests
+  run: pnpm test:db
