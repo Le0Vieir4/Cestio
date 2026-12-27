@@ -9,7 +9,7 @@ import { initialSchema, migrateDatabase } from '../src/db/migrations.ts';
 import { BackupError, decodeBackup, maxBackupBytes } from '../src/features/backup/format.ts';
 import { exportBackup, restoreBackup } from '../src/features/backup/storage.ts';
 import { productLabel } from '../src/features/shopping/products.ts';
-import { parsePrice, parseQuantity, subtotalCents, summarize } from '../src/features/shopping/calculations.ts';
+import { displayDate, purchaseDateInput, parsePrice, parseQuantity, subtotalCents, summarize } from '../src/features/shopping/calculations.ts';
 import {
   addProductToList, archiveProduct, confirmPrices, createList, createProduct, deleteList, duplicateList,
   finalizeList, getActiveLists, getCatalogProducts, getHistory, getItemForProduct, getItems,
@@ -17,6 +17,23 @@ import {
   MissingPriceError, registerAndAdd, saveItem, toggleItem,
   archivedListProducts, editProduct, getProduct, reactivateProduct,
 } from '../src/features/shopping/repository.ts';
+
+test('localized purchase dates preserve the effective day and invalid dates cannot finalize', async t => {
+  assert.equal(displayDate('2026-12-01'), '01/12/2026');
+  for (const input of ['01/12/2026', '01122026', '2026-12-01']) {
+    assert.equal(purchaseDateInput(input), '2026-12-01');
+  }
+  assert.throws(() => purchaseDateInput('12/1/2026'), /DD\/MM\/AAAA/);
+  const { db, sqlite } = database();
+  t.after(() => sqlite.close());
+  const list = await createList(db, 'Date fixture');
+  await toggleItem(db, await registerAndAdd(db, list, { name: 'Item', unit: 'un' }, '1', '1'));
+  await confirmPrices(db, list);
+  await assert.rejects(finalizeList(db, list, purchaseDateInput('31/02/2026')), /data.*válida/);
+  assert.notEqual((await getList(db, list)).status, 'completed');
+  await finalizeList(db, list, purchaseDateInput('01/12/2026'));
+  assert.equal((await getList(db, list)).purchase_date, '2026-12-01');
+});
 
 function database(path = ':memory:') {
   const sqlite = new DatabaseSync(path);

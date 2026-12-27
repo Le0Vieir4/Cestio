@@ -3,8 +3,9 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Alert } from 'react-native';
 
-import { ActionButton, Body, Choices, ErrorMessage, Field, Heading, LoadingScreen, Screen } from '@/components/shopping-ui';
-import { formatMoney, quantityInput, type PurchaseUnit } from '@/features/shopping/calculations';
+import { AmountPanel, DetailRow } from '@/components/shopping-details';
+import { ActionButton, Body, Choices, ErrorMessage, Field, Heading, LoadingScreen, Screen, Section } from '@/components/shopping-ui';
+import { displayDate, quantityInput, type PurchaseUnit } from '@/features/shopping/calculations';
 import { changesVariant, packageUnits, productLabel, type PackageUnit } from '@/features/shopping/products';
 import { archiveProduct, createProduct, editProduct, getLatestPrice, getProduct, reactivateProduct, type Product } from '@/features/shopping/repository';
 import { useShoppingData } from '@/features/shopping/use-shopping-data';
@@ -60,17 +61,21 @@ function ProductForm({ product, latest }: { product: Product | null; latest: { p
 
   if (product && !editing) return <Screen>
     <Stack.Screen options={{ title: 'Detalhes do produto' }} />
-    <Heading>{productLabel(product)}</Heading>
-    <Body>Unidade de compra: {product.purchase_unit}</Body>
-    {product.category && <Body>Categoria: {product.category}</Body>}
-    <Body muted>{latest ? `Último preço confirmado: ${formatMoney(latest.price)}/${product.purchase_unit} em ${latest.date.split('-').reverse().join('/')}` : 'Nenhum preço confirmado ainda'}</Body>
+    {latest ? <AmountPanel icon="sell" title={productLabel(product)} label="Último preço confirmado"
+      cents={latest.price} caption={`Por ${product.purchase_unit} · Compra de ${displayDate(latest.date)}`} /> :
+      <><Heading>{productLabel(product)}</Heading><Body muted>Nenhum preço confirmado ainda.</Body></>}
+    <Section>
+      <DetailRow label="Unidade de compra" value={product.purchase_unit} />
+      {product.category && <DetailRow label="Categoria" value={product.category} />}
+      <DetailRow label="Status" value={product.archived_at ? 'Arquivado' : 'Ativo'} />
+    </Section>
     {error && <ErrorMessage message={error} />}
     {product.archived_at ? <>
       <Body>Produto arquivado. Reative para usá-lo em novas listas.</Body>
-      <ActionButton label="Reativar produto" busy={busy} onPress={() => void submit(() => reactivateProduct(db, product.id))} />
+      <ActionButton icon="unarchive" label="Reativar produto" busy={busy} onPress={() => void submit(() => reactivateProduct(db, product.id))} />
     </> : <>
-      <ActionButton label="Editar produto" disabled={busy} onPress={() => setEditing(true)} />
-      <ActionButton secondary label="Arquivar produto" busy={busy} onPress={() =>
+      <ActionButton icon="edit" label="Editar produto" disabled={busy} onPress={() => setEditing(true)} />
+      <ActionButton icon="archive" secondary label="Arquivar produto" busy={busy} onPress={() =>
         Alert.alert('Arquivar produto?', 'As listas e compras anteriores serão preservadas. Você pode reativar o produto em Arquivados.', [
           { text: 'Cancelar', style: 'cancel' },
           { text: 'Arquivar', style: 'destructive', onPress: () => void submit(() => archiveProduct(db, product.id)) },

@@ -1,5 +1,7 @@
 # Roadmap
 
+Visual consistency increment: S07–13 now share financial hierarchy, localized dates, catalog empty states and grouped recovery/help actions. Automated date-entry coverage supplements the existing persistence and immutable-history tests. Full native accessibility and release acceptance remain open.
+
 No time estimates until development availability and capacity are established.
 
 The [commercial strategy](COMMERCIAL_STRATEGY.md) describes proposed business priorities. [Commercial Phase 1](COMMERCIAL_PHASE_1.md) coordinates remaining design, foundation, MVP and release work below. The engineering phase numbers and approved MVP scope remain unchanged.

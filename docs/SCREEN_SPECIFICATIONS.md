@@ -12,9 +12,9 @@ All layouts are proposed design specifications; high-fidelity prototypes and dev
 | S06 Item editor | Product identity, clearly labeled planned or actual fields, unit price, subtotal | Save/cancel; explicit check for pending item; preserve planning when editing actuals |
 | S07 Catalog | Header, add, search, “Ativos” / “Arquivados”, compact rows with variant details | Open details; no price history, empty and no-match states |
 | S08 Product details | Identity, packaging, last confirmed price and date if known | Edit, confirm a separate variant, archive or reactivate |
-| S09 Finalization | Cart total, planned difference, checked/pending count, unreviewed prices, effective date | Review/confirm prices, return to edit, confirm finalization; disable empty purchase per proposed rule |
+| S09 Finalization | Shared cart summary, planned difference, checked/pending count, virtualized copied-price review, effective date in DD/MM/AAAA | Open copied items to correct values; confirm copied prices; confirm finalization. Unknown estimates use “Sem estimativa”; empty purchases remain blocked. |
 | S10 History | Month picker, total for effective date period, finalized purchase rows | Open details, duplicate; empty period |
-| S11 History details | Read-only totals, planned vs actual fields, pending items, effective date | Duplicate as draft; no edits to original |
+| S11 History details | Shared read-only financial summary, localized effective date, virtualized Comprados/Pendentes sections with planned vs actual fields | Duplicate as draft; no edits to original |
 | S12 Settings | Backup, privacy/about, theme preference if shipped | Export/import; no account controls |
 | S13 Backup restore | File picker, validation results, record summary, replacement warning | Cancel/confirm; safety backup and atomic restore; invalid file leaves data untouched |
 | S14 Tutorial (RF19) | Full-screen, scrollable introduction with three numbered steps, offline reassurance and one primary action | “Pular” or Android Back dismisses; “Criar primeira lista” opens S02. Replay from S12 returns to Settings. |

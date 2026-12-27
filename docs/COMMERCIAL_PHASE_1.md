@@ -28,6 +28,8 @@ Start with the first three tasks below. Prototype the key screens in parallel us
 
 ## First visual review
 
+The second visual increment extends the shared financial panel to History, finalization and product price details. Catalog now includes clearable search and active/archived filters; purchase details separate purchased and pending items; Settings groups backup and help actions. S07–13 implementation is ready for visual acceptance, not release sign-off. No dependencies or schema changes were introduced.
+
 S01 and S03 now have interactive implementations. The [Android pass](PROTOTYPE_VALIDATION.md) covered synthetic data in dark mode. Formal review of both themes, small screens, font scaling, TalkBack and one-handed use remains open.
 
 Use the existing Organic Minimalism direction and [design tokens](DESIGN_SYSTEM.md). Start with two high-fidelity screens in light and dark themes:

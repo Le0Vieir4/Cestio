@@ -90,3 +90,16 @@ export function localDate(date = new Date()): string {
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
+
+// Keep the effective calendar day independent of the device time zone.
+export function displayDate(iso: string): string {
+  return iso.split('-').reverse().join('/');
+}
+
+export function purchaseDateInput(value: string): string {
+  const raw = value.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const parts = /^(\d{2})(\/?)(\d{2})\2(\d{4})$/.exec(raw);
+  if (!parts) throw new Error('Informe a data no formato DD/MM/AAAA.');
+  return `${parts[4]}-${parts[3]}-${parts[1]}`;
+}

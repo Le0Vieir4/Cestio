@@ -1,12 +1,13 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, SectionList } from 'react-native';
 
 import { DuplicateList } from '@/components/duplicate-list';
-import { Body, Divider, ErrorMessage, Heading, LoadingScreen, Screen, Section } from '@/components/shopping-ui';
+import { PurchaseSummary } from '@/components/shopping-details';
+import { Body, ErrorMessage, Heading, LoadingScreen } from '@/components/shopping-ui';
 import { Spacing, Typography } from '@/constants/theme';
-import { formatMoney, formatQuantity, subtotalCents, summarize } from '@/features/shopping/calculations';
+import { displayDate, formatMoney, formatQuantity, subtotalCents, summarize } from '@/features/shopping/calculations';
 import { productLabel } from '@/features/shopping/products';
 import { getItems, getList } from '@/features/shopping/repository';
 import { useShoppingData } from '@/features/shopping/use-shopping-data';
@@ -22,23 +23,22 @@ export default function PurchaseScreen() {
   if (!data && !error) return <LoadingScreen />;
   if (!data) return <View style={{ padding: Spacing.five }}><ErrorMessage message={error} onRetry={() => void refresh()} /></View>;
   const totals = summarize(data.items);
-  return <Screen>
+  const sections = [
+    { title: 'Comprados', data: data.items.filter(item => item.is_purchased) },
+    { title: 'Pendentes', data: data.items.filter(item => !item.is_purchased) },
+  ].filter(section => section.data.length);
+  return <>
     <Stack.Screen options={{ title: 'Compra finalizada' }} />
-    <Heading>{data.list.name}</Heading>
-    <Body muted>Compra de {data.list.purchase_date} · Somente leitura</Body>
-    <Section>
-      <Body muted>Total pago</Body>
-      <Text selectable style={{ fontSize: 32, fontWeight: '700', color: colors.textPrimary,
-        fontVariant: ['tabular-nums'] }}>{formatMoney(totals.cartCents)}</Text>
-      <Body>Planejado: {formatMoney(totals.plannedCents)}{totals.missingPrices ? ' (parcial)' : ''}</Body>
-      <Body>Diferença: {formatMoney(totals.cartCents - totals.plannedCents)}{totals.missingPrices ? ' (parcial)' : ''}</Body>
-      <Body muted>{`${totals.checkedCount} ${totals.checkedCount === 1 ? 'marcado' : 'marcados'} · ${
-        totals.totalCount - totals.checkedCount} ${totals.totalCount - totals.checkedCount === 1 ? 'pendente' : 'pendentes'}`}</Body>
-    </Section>
-    <Heading>Itens da compra</Heading>
-    <Section>
-      {data.items.map((item, index) => <View key={item.id} style={{ gap: Spacing.two }}>
-        {index > 0 && <Divider />}
+    <SectionList sections={sections} keyExtractor={item => item.id} stickySectionHeadersEnabled={false}
+      contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: colors.canvas }}
+      contentContainerStyle={{ padding: Spacing.five, paddingBottom: Spacing.eight }}
+      ListHeaderComponent={<View style={{ gap: Spacing.four }}>
+        <PurchaseSummary title={data.list.name} totals={totals} finalized />
+        <Body muted>Compra de {displayDate(data.list.purchase_date!)} · Somente leitura</Body>
+      </View>}
+      renderSectionHeader={({ section }) => <View style={{ paddingVertical: Spacing.four }}><Heading>{section.title}</Heading></View>}
+      renderItem={({ item }) => <View style={{ gap: Spacing.two, padding: Spacing.four,
+        backgroundColor: colors.surface, borderBottomWidth: 1, borderColor: colors.borderSubtle }}>
         <Text style={{ ...Typography.body, fontWeight: '600', color: colors.textPrimary }}>{productLabel(item)}</Text>
         <Body muted>{`Planejado: ${formatQuantity(item.planned_quantity_milli, item.snapshot_purchase_unit)} · ${
           item.estimated_unit_price_cents === null ? 'preço não informado' :
@@ -47,8 +47,9 @@ export default function PurchaseScreen() {
           formatMoney(item.actual_unit_price_cents!)} por ${item.snapshot_purchase_unit} · ${
           formatMoney(subtotalCents(item.purchased_quantity_milli!, item.actual_unit_price_cents!))}`}</Body> :
           <Body muted>Pendente · Não incluído no total pago</Body>}
-      </View>)}
-    </Section>
-    <DuplicateList history id={id} items={data.items} />
-  </Screen>;
+      </View>}
+      ListFooterComponent={<View style={{ paddingTop: Spacing.five }}>
+        <DuplicateList history id={id} items={data.items} />
+      </View>} />
+  </>;
 }

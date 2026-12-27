@@ -1,5 +1,11 @@
 # Prototype validation - Android device pass
 
+## Catalog, history, finalization and Settings consistency — December 2026
+
+Implemented S07–13 visual consistency and localized purchase-date entry. Automated verification: 26/26 tests, TypeScript, ESLint, Expo Doctor 20/20 and dependency compatibility passed. The new date test verifies localized/compact/ISO inputs, rejects invalid February dates without finalizing, and preserves the effective purchase day.
+
+Physical Android validation was attempted using the existing isolated synthetic database. Metro did not answer on port 8081 and runtime reload reported NO_DEV_SERVER; no screen or interaction pass is claimed for this increment. The temporary database selection was removed. Pending: both themes, copied-price editing and finalization, history navigation, catalog search/archive flows, Settings replay, large fonts, TalkBack, keyboard reachability and development-build acceptance.
+
 ## Home and active-list redesign — December 2026
 
 S01/S03, RF07–09, RF17–18: Android 17, Expo Go, physical 2510DPC44G, dark appearance, isolated SQLite data. Home displayed R$ 245,30 finalized, a partial R$ 19,00 draft and R$ 51,92 in the active cart. Checking two units of milk moved the cart to R$ 64,90 and progress from 4/12 to 5/12. Unchecking under Marcados restored 4/12 and R$ 51,92. The Pendentes filter removed the checked row. The options control revealed edit, duplicate and delete; Android Back closed it. Cart and shopping actions stayed visible while scrolling. Tested empty Home → Nova lista → empty shopping list.

@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { FlatList, Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { Basket } from '@/components/onboarding';
+import { MonthlySummary } from '@/components/shopping-details';
 import { ShoppingIcon } from '@/components/shopping-icon';
 import { ShoppingProgress } from '@/components/shopping-progress';
 import { ActionButton, ErrorMessage, Heading, LoadingScreen, Screen } from '@/components/shopping-ui';
@@ -81,23 +82,7 @@ export default function HomeScreen() {
       contentContainerStyle={{ paddingHorizontal: Spacing.five, paddingTop: Spacing.two,
         paddingBottom: Spacing.eight, gap: Spacing.three, flexGrow: 1 }}
       ListHeaderComponent={<View style={{ gap: Spacing.five }}>
-        <View style={{ backgroundColor: colors.financialSurface, padding: Spacing.five, borderRadius: 20, gap: Spacing.three }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
-            <ShoppingIcon name="calendar_month" color={colors.financialSecondary} size={20} />
-            <Text style={{ ...Typography.label, color: colors.financialSecondary, flexShrink: 1 }}>
-              {data.month[0].toLocaleUpperCase('pt-BR') + data.month.slice(1)}
-            </Text>
-          </View>
-          <View style={{ gap: Spacing.one }}>
-            <Text style={{ ...Typography.body, color: colors.onFinancialSurface }}>Total gasto no mês</Text>
-            <Text selectable style={{ ...Typography.amount, fontVariant: ['tabular-nums'], color: colors.onFinancialSurface }}>
-              {formatMoney(data.monthlyCents)}
-            </Text>
-          </View>
-          <Text style={{ ...Typography.label, color: colors.onFinancialSurface }}>
-            {data.count === 0 ? 'Nenhuma compra finalizada' : `${data.count} ${data.count === 1 ? 'compra finalizada' : 'compras finalizadas'}`}
-          </Text>
-        </View>
+        <MonthlySummary month={data.month} cents={data.monthlyCents} count={data.count} />
         {!!data.lists.length && <View style={{ flexDirection: 'row', alignItems: 'center',
           flexWrap: 'wrap', justifyContent: 'space-between', gap: Spacing.two }}>
           <Heading>Suas listas</Heading>

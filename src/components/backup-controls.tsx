@@ -6,6 +6,7 @@ import { Alert, Modal, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { ActionButton, Body, ErrorMessage, Heading, Screen, Section } from '@/components/shopping-ui';
+import { ActionRow, DetailRow } from '@/components/shopping-details';
 import { Spacing } from '@/constants/theme';
 import { previewBackup, replaceFromBackup, shareBackup } from '@/features/backup/files';
 import { BackupError } from '@/features/backup/format';
@@ -63,10 +64,12 @@ export function BackupControls() {
   return <Section>
     <Body>As compras ficam neste aparelho. Salve um backup fora dele para recuperar os dados após perda ou desinstalação.</Body>
     <Body muted>O arquivo contém seu histórico sem criptografia. Compartilhe apenas com destinos de confiança.</Body>
-    <ActionButton label="Exportar backup" disabled={busy} onPress={() => void run(() => shareBackup(db))} />
-    <ActionButton secondary label="Restaurar arquivo" disabled={busy}
+    <ActionButton icon="upload" label="Exportar backup" disabled={busy} onPress={() => void run(() => shareBackup(db))} />
+    <ActionRow icon="download" label="Restaurar arquivo" disabled={busy}
+      hint="Escolha um backup salvo para substituir os dados atuais."
       onPress={() => void run(async () => setPreview(await previewBackup(false)))} />
-    <ActionButton secondary label="Recuperar cópia anterior" disabled={busy}
+    <ActionRow icon="restore" label="Recuperar cópia anterior" disabled={busy}
+      hint="Abra a cópia de segurança criada antes da última restauração."
       onPress={() => void run(async () => setPreview(await previewBackup(true)))} />
     {!!error && !preview && <ErrorMessage message={error} />}
     {preview && <Modal visible onRequestClose={cancel} statusBarTranslucent navigationBarTranslucent>
@@ -76,10 +79,10 @@ export function BackupControls() {
             <Heading>Revisar backup</Heading>
             <Section>
               <Body>Exportado em {preview.date}</Body>
-              <Body>Produtos: {preview.products}</Body>
-              <Body>Listas: {preview.lists}</Body>
-              <Body>Compras finalizadas: {preview.purchases}</Body>
-              <Body>Itens: {preview.items}</Body>
+              <DetailRow label="Produtos" value={preview.products} />
+              <DetailRow label="Listas" value={preview.lists} />
+              <DetailRow label="Compras finalizadas" value={preview.purchases} />
+              <DetailRow label="Itens" value={preview.items} />
             </Section>
             <Body>Este backup substituirá todos os seus dados de compras, inclusive o histórico.</Body>
             <Body muted>Antes de restaurar, o Cestio salvará uma cópia dos dados atuais neste aparelho. Apenas a última cópia será mantida.</Body>

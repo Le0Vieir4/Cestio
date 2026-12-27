@@ -72,15 +72,21 @@ export function Estimates({ totals }: { totals: Totals }) {
 const filters = [['all', 'Todos'], ['pending', 'Pendentes'], ['checked', 'Marcados']] as const;
 
 export function ItemFilters({ value, onChange }: { value: Filter; onChange: (filter: Filter) => void }) {
+  return <SegmentedFilter options={filters} label="Filtrar itens" testID="items-filter" value={value} onChange={onChange} />;
+}
+
+export function SegmentedFilter<T extends string>({ options, label, testID, value, onChange }: {
+  options: readonly (readonly [T, string])[]; label: string; testID: string; value: T; onChange: (key: T) => void;
+}) {
   const colors = useTheme();
   const { width, fontScale } = useWindowDimensions();
-  const vertical = width / fontScale < 345;
-  return <View accessibilityRole="radiogroup" accessibilityLabel="Filtrar itens"
+  const vertical = width / fontScale < options.length * 115;
+  return <View accessibilityRole="radiogroup" accessibilityLabel={label}
     style={{ flexDirection: vertical ? 'column' : 'row', backgroundColor: colors.surfaceSubtle,
       padding: Spacing.one, borderRadius: 16 }}>
-    {filters.map(([key, label]) => {
+    {options.map(([key, text]) => {
       const active = key === value;
-      return <Pressable key={key} testID={`items-filter-${key}`} accessibilityRole="radio"
+      return <Pressable key={key} testID={`${testID}-${key}`} accessibilityRole="radio"
         accessibilityState={{ checked: active }} onPress={() => onChange(key)}
         style={({ pressed }) => ({ flex: vertical ? undefined : 1, minHeight: 48,
           flexDirection: 'row', gap: Spacing.one, alignItems: 'center', justifyContent: 'center',
@@ -88,7 +94,7 @@ export function ItemFilters({ value, onChange }: { value: Filter; onChange: (fil
           backgroundColor: active ? colors.surface : 'transparent' })}>
         {active && <ShoppingIcon name="check" color={colors.actionPrimary} size={16} />}
         <Text style={{ ...Typography.label, color: active ? colors.actionPrimary : colors.textSecondary,
-          flexShrink: 1, fontWeight: active ? '700' : '500' }}>{label}</Text>
+          flexShrink: 1, fontWeight: active ? '700' : '500' }}>{text}</Text>
       </Pressable>;
     })}
   </View>;
