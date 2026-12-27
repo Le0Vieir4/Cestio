@@ -4,6 +4,12 @@
 
 User approved the C + separate basket with continuous rounded handle in the browser concept review. SVGs and PNGs are delivered and native icon/splash paths configured. Verified raster dimensions: icon 1024², Play 512², adaptive foreground/monochrome 432², splash 288², horizontal lockups 352×100. Transparent exports have zero-alpha corner pixels; icon backgrounds are opaque. TypeScript, ESLint, dependency check and Expo Doctor (20/20) passed. This is asset/config validation, not native acceptance: launcher masks, small-size grid detail, themed icons and cold-launch splash must be reviewed in a new Android build.
 
+## Development build acceptance — December 27, 2026
+
+Added the SDK-compatible `expo-dev-client` package and built an Android development APK through EAS. Build `06e84e6a-1115-4368-80b8-1447c16f9266` finished successfully, was installed on the physical 2510DPC44G device, and opened the Expo development launcher with the approved C + basket icon visible. Connected the installed build to Metro on port 8082; the app loaded the History screen at font scale 1.3 in dark mode. Runtime error monitoring reported no errors for five seconds. The adaptive launcher crop, icon legibility and development-client startup passed this limited check.
+
+Remaining native acceptance: cold start without Metro, light-theme native build, TalkBack, process interruption, backup external-file round trip and release-like build. The build was internal development only; nothing was submitted or published.
+
 ## S07–S12 Android visual pass — December 27, 2026
 
 Using an isolated SQLite fixture on the physical Android 17 / 2510DPC44G device in Expo Go, verified the dark theme for checkout price review, copied-price editing, bulk confirmation, pending-item finalization confirmation, read-only purchase history, active/archived catalog filtering and Settings backup/help rows. Verified the light theme on Home with monthly total, draft amount, new-list CTA and bottom navigation. The fixture was removed and the app database name restored to `cestio.db`.
