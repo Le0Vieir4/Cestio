@@ -4,6 +4,12 @@
 
 User approved the C + separate basket with continuous rounded handle in the browser concept review. SVGs and PNGs are delivered and native icon/splash paths configured. Verified raster dimensions: icon 1024², Play 512², adaptive foreground/monochrome 432², splash 288², horizontal lockups 352×100. Transparent exports have zero-alpha corner pixels; icon backgrounds are opaque. TypeScript, ESLint, dependency check and Expo Doctor (20/20) passed. This is asset/config validation, not native acceptance: launcher masks, small-size grid detail, themed icons and cold-launch splash must be reviewed in a new Android build.
 
+## S07–S12 Android visual pass — December 27, 2026
+
+Using an isolated SQLite fixture on the physical Android 17 / 2510DPC44G device in Expo Go, verified the dark theme for checkout price review, copied-price editing, bulk confirmation, pending-item finalization confirmation, read-only purchase history, active/archived catalog filtering and Settings backup/help rows. Verified the light theme on Home with monthly total, draft amount, new-list CTA and bottom navigation. The fixture was removed and the app database name restored to `cestio.db`.
+
+Observed: checkout showed R$ 13,33 before correction; editing 2 × R$ 5,00 to 3 × R$ 4,00 changed the total to R$ 15,33; bulk confirmation removed copied-price review; finalization with one pending item required confirmation and opened read-only history. No console or render error was observed. Large font, TalkBack, external backup round trip, process interruption, and native development-build icon/splash acceptance remain pending.
+
 ## Catalog, history, finalization and Settings consistency — December 2026
 
 Implemented S07–13 visual consistency and localized purchase-date entry. Automated verification: 26/26 tests, TypeScript, ESLint, Expo Doctor 20/20 and dependency compatibility passed. The new date test verifies localized/compact/ISO inputs, rejects invalid February dates without finalizing, and preserves the effective purchase day.
