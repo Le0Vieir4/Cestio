@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cestio — conceitos de identidade</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F5F7F2;color:#19241E;font-family:system-ui,sans-serif;padding:48px}
+header{max-width:1400px;margin:auto auto 36px;display:flex;justify-content:space-between;align-items:end;gap:24px}
+.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#52665B}h1{font-size:42px;letter-spacing:-2px;margin:12px 0}p{line-height:1.6;color:#52665B;max-width:600px}
+.palette{display:flex;gap:8px}.palette i{width:30px;height:30px;border-radius:50%;border:1px solid #DFE5DD}
+main{max-width:1400px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+article{background:transparent;border-top:1px solid #74867A;overflow:hidden}
+.intro{padding:24px 24px 0}h2{font-size:20px;margin:12px 0 0}.tag{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#244D3C}
+.lockup{height:190px;display:flex;align-items:center;justify-content:center;gap:18px;color:#244D3C}.lockup>svg{width:68px;height:68px}.lockup .wordmark{width:190px;height:64px}
+.icon-stage{background:#E4E9E1;padding:38px;display:flex;align-items:center;justify-content:center;gap:24px;border-radius:20px}
+.app{width:128px;height:128px;border-radius:30px;background:#244D3C;display:grid;place-items:center;color:#F5F7F2}.app svg{width:86px;height:86px;--accent:#C7E7A0}
+.mini{width:48px;height:48px;border-radius:12px;background:#244D3C;display:grid;place-items:center;color:#F5F7F2}.mini svg{width:32px;height:32px;--accent:#C7E7A0}
+.mono{padding:24px;display:flex;gap:18px;align-items:center;color:#244D3C}.mono svg{width:40px;height:40px}.mono span{font-size:12px;color:#52665B;margin-left:auto}
+.description{padding:0 24px 24px}.description p{font-size:14px;min-height:68px;margin:0 0 18px}
+button{font:inherit;font-size:13px;border:1px solid #74867A;border-radius:12px;background:white;color:#244D3C;padding:12px 16px;cursor:pointer}button:hover{background:#E4E9E1}button:focus-visible{outline:3px solid #244D3C;outline-offset:3px}
+footer{max-width:1400px;margin:28px auto;font-size:12px;color:#52665B;line-height:1.7}
+@media(max-width:1000px){body{padding:24px}main{grid-template-columns:1fr}.description p{min-height:0}header{align-items:start}h1{font-size:32px}}
+</style>
+<header><div><div class="eyebrow">Cestio / direção escolhida: C + cesta / estudo 06</div><h1>Uma alça contínua. Mais leveza.</h1><p>A cesta escolhida, agora com uma única alça arredondada.<br>O C, a proporção horizontal e a trama permanecem.</p></div><div class="palette" aria-label="Verde floresta, verde lima e creme"><i style="background:#244D3C"></i><i style="background:#C7E7A0"></i><i style="background:#F5F7F2"></i></div></header>
+<main id="concepts"></main>
+<footer>Exploração de marca · Símbolos e lettering vetoriais originais. Ícones em 128 px e 48 px; versão monocromática abaixo.<br>Direções para discussão, ainda sem aprovação de identidade. Refinamento óptico e testes de máscaras Android após a escolha.</footer>
+<script>
+// Original vector studies and custom outlined wordmark; no external font assets.
+const cMark='<path d="M71 24C63 18 57 16 48 16 28 16 14 31 14 51s14 34 34 34c10 0 19-4 26-12L61 59c-4 5-8 7-13 7-9 0-15-6-15-15s6-16 15-16c5 0 9 2 13 5Z" fill="currentColor"/>';
+const oldBasket='<g fill="none" stroke="var(--accent,currentColor)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="m30 35 13-20m27 20L57 15M16 39h68M22 40l7 34a9 9 0 0 0 9 7h24a9 9 0 0 0 9-7l7-34"/><path d="M42 53v14m16-14v14"/></g>';
+// Wide supermarket basket with a single continuous rounded handle.
+const basket='<g fill="none" stroke="var(--accent,currentColor)" stroke-linecap="round" stroke-linejoin="round"><path d="M26 40V33C26 19 35 12 50 12S74 19 74 33V40" stroke-width="7"/><path d="M9 42h82M15 43l9 27c1 4 4 6 8 6h36c4 0 7-2 8-6l9-27" stroke-width="7"/><path d="m35 51 3 16m27-16-3 16M50 51v16M25 59h50" stroke-width="4.5"/></g>';
+const mark='<g transform="translate(-5 1) scale(.95)">'+cMark+'</g><g transform="translate(56 29) scale(.46)">'+basket+'</g>';
+const concepts=[
+ {name:'C + cesta refinada',tag:'01 / Proposta refinada',description:'Uma única alça arredondada, cesta horizontal e grade vazada. O símbolo de compras fica separado do C, na posição escolhida.',paths:mark},
+ {name:'O detalhe da cesta',tag:'02 / Ampliação do desenho',description:'A borda larga e a trama cruzada remetem à cesta de supermercado. Esta é uma ampliação do detalhe, não outra opção de logo.',paths:basket},
+ {name:'Antes do refinamento',tag:'03 / Referência anterior',description:'A versão anterior para comparação: corpo mais estreito e alto, com apenas duas linhas verticais. É essa proporção que lembrava uma lixeira.',
+ paths:'<g transform="translate(-5 1) scale(.95)">'+cMark+'</g><g transform="translate(58 29) scale(.43)">'+oldBasket+'</g>'}
+];
+const lettering='<svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 244 74" role="img" aria-label="cestio"><g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M33 28c-5-5-10-5-14-5-10 0-15 7-15 17s5 17 15 17c6 0 10-2 14-5M50 39h29c0-10-6-16-14-16-10 0-15 7-15 17s6 17 16 17c5 0 9-1 13-4M117 26c-5-3-9-3-13-3-8 0-13 4-13 9 0 13 27 4 27 17 0 5-5 8-13 8-6 0-11-2-15-4M137 12v34c0 8 5 11 12 11h3M128 25h24M169 25v32M220 40c0-10-6-17-15-17s-15 7-15 17 6 17 15 17 15-7 15-17Z"/></g><circle cx="169" cy="12" r="4.5" fill="currentColor"/></svg>';
+function svg(c){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="'+c.name+'">'+c.paths+'</svg>'}
+document.querySelector('main').innerHTML=concepts.map((c,i)=>'<article><div class="intro"><span class="tag">'+c.tag+'</span><h2>'+c.name+'</h2></div><div class="lockup">'+svg(c)+lettering+'</div><div class="icon-stage"><div class="app">'+svg(c)+'</div><div class="mini">'+svg(c)+'</div></div><div class="mono">'+svg(c)+'<span>Versão em uma cor</span></div><div class="description"><p>'+c.description+'</p><button data-index="'+i+'">Baixar símbolo SVG · 0'+(i+1)+'</button></div></article>').join('');
+document.querySelectorAll('button').forEach(button=>button.onclick=()=>{
+ const c=concepts[Number(button.dataset.index)];
+ const blob=new Blob([svg(c).replace('<svg ','<svg color="#244D3C" ')],{type:'image/svg+xml'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='cestio-concept-0'+(Number(button.dataset.index)+1)+'.svg';a.click();URL.revokeObjectURL(url);
+});
+</script>
+</html>

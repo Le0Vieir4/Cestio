@@ -2,7 +2,7 @@
 
 ## Approved direction
 
-Organic Minimalism. Calm, practical, trustworthy, modern shopping management with personal-finance clarity. Forest green, warm off-white, restrained lime accents, rounded geometric details and strong monetary hierarchy. The concept logo is in assets/brand; it is not a production master.
+Organic Minimalism. Calm, practical, trustworthy, modern shopping management with personal-finance clarity. Forest green, warm off-white, restrained lime accents, rounded geometric details and strong monetary hierarchy. The approved product logo is the C monogram with a separate basket and continuous rounded handle. SVG masters and PNG exports are in assets/brand; native asset acceptance remains pending.
 
 ## Sources of truth
 

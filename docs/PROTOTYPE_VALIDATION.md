@@ -1,5 +1,9 @@
 # Prototype validation - Android device pass
 
+## Approved logo assets — December 27, 2026
+
+User approved the C + separate basket with continuous rounded handle in the browser concept review. SVGs and PNGs are delivered and native icon/splash paths configured. Verified raster dimensions: icon 1024², Play 512², adaptive foreground/monochrome 432², splash 288², horizontal lockups 352×100. Transparent exports have zero-alpha corner pixels; icon backgrounds are opaque. TypeScript, ESLint, dependency check and Expo Doctor (20/20) passed. This is asset/config validation, not native acceptance: launcher masks, small-size grid detail, themed icons and cold-launch splash must be reviewed in a new Android build.
+
 ## Catalog, history, finalization and Settings consistency — December 2026
 
 Implemented S07–13 visual consistency and localized purchase-date entry. Automated verification: 26/26 tests, TypeScript, ESLint, Expo Doctor 20/20 and dependency compatibility passed. The new date test verifies localized/compact/ISO inputs, rejects invalid February dates without finalizing, and preserves the effective purchase day.

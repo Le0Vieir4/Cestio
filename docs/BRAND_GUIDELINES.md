@@ -9,13 +9,13 @@
 - Optional tagline (pt-BR): “Suas compras sob controle.” English equivalent: “Your shopping, under control.” Omit from core shopping screens unless it improves a specific task.
 - Promise: plan before shopping, track the cart during shopping, understand spending afterwards. Do not claim guaranteed savings or official inflation measurement.
 
-## Logo concept
+## Approved product logo — December 27, 2026
 
-![Cestio logo concept](../assets/brand/logo-concept.png)
+![Cestio product logo](../assets/brand/logo-horizontal.png)
 
-The design combines a rounded basket and a checkmark. The primary lockup places the symbol to the left of a lowercase geometric wordmark. The standalone mark uses a cream basket and lime checkmark on a forest-green field. A monochrome version must remain recognizable without color. No gradients, textures, drop shadows or thin ornamental details in the final artwork.
+The user approved the open C monogram with a separate shopping basket on its right. The basket has a single continuous rounded handle, a wide shallow body and an open grid. Preserve the separation between the C and the basket. On forest, use a cream C and lime basket; on light backgrounds, use forest for both. The lowercase wordmark is custom vector lettering, with no external font dependency.
 
-The attached PNG is the approved direction for a basket/checkmark mark, but is only a generated visual reference, not an exact color master, editable vector or store-ready icon. The image must be redrawn/approved as clean vector artwork before release; exact colors are governed by DESIGN_SYSTEM.md, not sampled from the reference.
+SVG masters and PNG exports are in `assets/brand/`; regenerate SVGs with `node scripts/export-brand.mjs`. PNGs were rasterized from those SVGs in the MCP browser at intrinsic dimensions with transparent backgrounds where appropriate. Re-export PNGs after changing masters. The earlier `logo-concept.png` is retained as a superseded reference, not the product logo. The review sheet is `assets/brand/concepts/preview.html`.
 
 ## Logo usage — proposed production specifications
 
@@ -30,7 +30,7 @@ Clear space: at least 25% of symbol height around the lockup. Initial minimum si
 
 ## Asset deliverables before release
 
-Editable SVG masters for horizontal, standalone, reverse and monochrome versions; transparent PNG exports; Android adaptive foreground/background and monochrome layers; high-resolution Play listing icon; splash asset. Validate masking and current Android/Play requirements at release. The displayed rounded-square preview is not an adaptive icon export. Check wordmark/font licenses, trademark availability (including INPI), app store name conflicts and domain availability before commercial release. No checks or final export work have been completed here.
+Delivered: editable horizontal, standalone, reverse and monochrome SVGs; horizontal PNGs; 1024 px general icon; 512 px Play icon; 432 px transparent adaptive foreground and monochrome layers; 288 px transparent splash. Adaptive layers use a solid forest background configured in `app.json`, with no baked corner mask. Icon and splash configuration requires a new native build; Expo Go does not demonstrate the installed launcher identity. Small-size basket detail, launcher masks, themed icons and splash appearance still require physical Android acceptance. Trademark availability (including INPI), app store name conflicts and domain availability remain unverified.
 
 ## Voice
 

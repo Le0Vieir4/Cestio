@@ -2,11 +2,17 @@
   "expo": {
     "name": "cestio",
     "slug": "cestio",
+    "icon": "./assets/brand/icon.png",
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "cestio",
     "userInterfaceStyle": "automatic",
     "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/adaptive-foreground.png",
+        "backgroundColor": "#244D3C",
+        "monochromeImage": "./assets/brand/adaptive-monochrome.png"
+      },
       "allowBackup": false,
       "softwareKeyboardLayoutMode": "resize",
       "predictiveBackGestureEnabled": true,
@@ -17,7 +23,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#244D3C"
+          "backgroundColor": "#244D3C",
+          "image": "./assets/brand/splash.png",
+          "imageWidth": 144
         }
       ],
       "expo-sqlite",

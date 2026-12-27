@@ -1,4 +1,6 @@
-# Cest.io
+# Cestio
+
+![Cestio](assets/brand/logo-horizontal.png)
 
 **Your shopping list, your cart total, and your purchase history in one place.**
 

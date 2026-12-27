@@ -28,6 +28,8 @@ Start with the first three tasks below. Prototype the key screens in parallel us
 
 ## First visual review
 
+Brand checkpoint (December 27, 2026): the user approved the C + separate basket logo with a continuous rounded handle. Vector masters and raster exports are delivered; Android adaptive/themed icons and splash are configured. Native-build visual acceptance and trademark/store checks remain open.
+
 The second visual increment extends the shared financial panel to History, finalization and product price details. Catalog now includes clearable search and active/archived filters; purchase details separate purchased and pending items; Settings groups backup and help actions. S07–13 implementation is ready for visual acceptance, not release sign-off. No dependencies or schema changes were introduced.
 
 S01 and S03 now have interactive implementations. The [Android pass](PROTOTYPE_VALIDATION.md) covered synthetic data in dark mode. Formal review of both themes, small screens, font scaling, TalkBack and one-handed use remains open.
