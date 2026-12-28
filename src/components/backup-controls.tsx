@@ -72,7 +72,8 @@ export function BackupControls() {
       hint="Abra a cópia de segurança criada antes da última restauração."
       onPress={() => void run(async () => setPreview(await previewBackup(true)))} />
     {!!error && !preview && <ErrorMessage message={error} />}
-    {preview && <Modal visible onRequestClose={cancel} statusBarTranslucent navigationBarTranslucent>
+    {preview && <Modal visible accessibilityViewIsModal onRequestClose={cancel}
+      statusBarTranslucent navigationBarTranslucent>
       <SafeAreaProvider style={{ backgroundColor: colors.canvas }}>
         <SafeAreaView style={{ flex: 1 }}>
           <Screen>

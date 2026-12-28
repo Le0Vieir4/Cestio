@@ -30,6 +30,10 @@ The share sheet did not provide a local file-save target on this device, so this
 
 Using preview build `3473d34a` on the same physical device, a new local list was saved and the app was immediately force-stopped before relaunch. The list name was present after the cold restart, with no error or render screen. This confirms recovery of the latest completed list write in the sampled Android flow. It does not prove a kill at every byte-level point inside a compound transaction; the automated SQLite suite continues to cover rollback during injected failures.
 
+## Accessibility implementation increment 2 — December 28, 2026
+
+Reusable form fields now expose an explicit Android text role and an example hint when a placeholder exists. The backup review modal now declares modal accessibility isolation so TalkBack does not traverse the Settings screen behind it. TypeScript, ESLint and 26 database tests passed; Expo Doctor remains the previously recorded 20/20. Device traversal of the updated bundle is still required.
+
 ## S07–S12 Android visual pass — December 27, 2026
 
 Using an isolated SQLite fixture on the physical Android 17 / 2510DPC44G device in Expo Go, verified the dark theme for checkout price review, copied-price editing, bulk confirmation, pending-item finalization confirmation, read-only purchase history, active/archived catalog filtering and Settings backup/help rows. Verified the light theme on Home with monthly total, draft amount, new-list CTA and bottom navigation. The fixture was removed and the app database name restored to `cestio.db`.

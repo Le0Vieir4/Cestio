@@ -56,7 +56,9 @@ export function Field({ label, value, onChangeText, placeholder, keyboardType, m
   return (
     <View style={{ gap: Spacing.two }}>
       <Text style={{ ...Typography.label, color: colors.textPrimary }}>{label}</Text>
-      <TextInput testID={testID} accessibilityLabel={label} value={value} onChangeText={onChangeText}
+      <TextInput testID={testID} accessibilityRole="text" accessibilityLabel={label}
+        accessibilityHint={placeholder ? `Exemplo: ${placeholder}` : undefined}
+        value={value} onChangeText={onChangeText}
         placeholder={placeholder} placeholderTextColor={colors.textSecondary} keyboardType={keyboardType}
         multiline={multiline} selectionColor={colors.actionPrimary}
         style={{ minHeight: 52, maxHeight: multiline ? 136 : undefined, paddingHorizontal: Spacing.four,
