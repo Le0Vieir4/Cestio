@@ -26,6 +26,10 @@ On the physical Android 17 / 2510DPC44G device with preview build `3473d34a`, Se
 
 The share sheet did not provide a local file-save target on this device, so this pass proves export/share invocation and external-file import plus safety recovery, but not re-import of the exact artifact emitted by the share sheet. Android process-kill during the native transaction remains pending; the automated backup suite still covers injected safety-copy failure, interrupted replacement rollback and disk reopen.
 
+## Unexpected termination smoke pass — December 28, 2026
+
+Using preview build `3473d34a` on the same physical device, a new local list was saved and the app was immediately force-stopped before relaunch. The list name was present after the cold restart, with no error or render screen. This confirms recovery of the latest completed list write in the sampled Android flow. It does not prove a kill at every byte-level point inside a compound transaction; the automated SQLite suite continues to cover rollback during injected failures.
+
 ## S07–S12 Android visual pass — December 27, 2026
 
 Using an isolated SQLite fixture on the physical Android 17 / 2510DPC44G device in Expo Go, verified the dark theme for checkout price review, copied-price editing, bulk confirmation, pending-item finalization confirmation, read-only purchase history, active/archived catalog filtering and Settings backup/help rows. Verified the light theme on Home with monthly total, draft amount, new-list CTA and bottom navigation. The fixture was removed and the app database name restored to `cestio.db`.
