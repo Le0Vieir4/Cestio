@@ -20,6 +20,12 @@ TalkBack was enabled temporarily and the History screen exposed readable heading
 
 Shared controls now expose assertive error announcements, explicit search semantics, radio-group semantics, disabled/busy states for duplicate actions, modal isolation for archived-product resolution, and labels for list edit/delete/duplicate actions. TypeScript, ESLint, 26 database tests and Expo Doctor 20/20 passed. On the development client, the Android accessibility tree exposed the History month controls as buttons, navigation tabs as labeled controls, the empty-state action, headings and the monetary amount. Full TalkBack traversal and keyboard testing remain open.
 
+## External backup and safety-copy pass — December 28, 2026
+
+On the physical Android 17 / 2510DPC44G device with preview build `3473d34a`, Settings → Exportar backup opened the native Android share sheet with a timestamped `cestio-backup-*.json` artifact. The file picker then imported an external JSON file from `/Download`; preview validation displayed the export date and zero counts for products, lists, completed purchases and items. Explicit replacement confirmation completed successfully, returned to Home with the empty local state and showed “Backup restaurado” with the message that the previous copy was available in Settings. Settings → Recuperar cópia anterior reopened the safety backup preview and restoring it also completed successfully.
+
+The share sheet did not provide a local file-save target on this device, so this pass proves export/share invocation and external-file import plus safety recovery, but not re-import of the exact artifact emitted by the share sheet. Android process-kill during the native transaction remains pending; the automated backup suite still covers injected safety-copy failure, interrupted replacement rollback and disk reopen.
+
 ## S07–S12 Android visual pass — December 27, 2026
 
 Using an isolated SQLite fixture on the physical Android 17 / 2510DPC44G device in Expo Go, verified the dark theme for checkout price review, copied-price editing, bulk confirmation, pending-item finalization confirmation, read-only purchase history, active/archived catalog filtering and Settings backup/help rows. Verified the light theme on Home with monthly total, draft amount, new-list CTA and bottom navigation. The fixture was removed and the app database name restored to `cestio.db`.
