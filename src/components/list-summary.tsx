@@ -81,7 +81,7 @@ export function SegmentedFilter<T extends string>({ options, label, testID, valu
   const colors = useTheme();
   const { width, fontScale } = useWindowDimensions();
   const vertical = width / fontScale < options.length * 115;
-  return <View accessibilityRole="radiogroup" accessibilityLabel={label}
+  return <View accessible accessibilityRole="radiogroup" accessibilityLabel={label}
     style={{ flexDirection: vertical ? 'column' : 'row', backgroundColor: colors.surfaceSubtle,
       padding: Spacing.one, borderRadius: 16 }}>
     {options.map(([key, text]) => {

@@ -81,13 +81,14 @@ export function DuplicateList({ id, items, history = false, disabled = false }: 
   const names = new Map(resolution?.alternatives.map(p => [p.id, productLabel(p)]));
 
   return <>
-    {history ? <ActionButton label="Duplicar como nova lista" testID="duplicate-purchase"
+    {history ? <ActionButton icon="content_copy" label="Duplicar como nova lista" testID="duplicate-purchase"
       onPress={() => void duplicate()} busy={busy} /> :
-      <Pressable accessibilityRole="button" disabled={disabled || busy} onPress={() => void duplicate()}
+      <Pressable accessibilityRole="button" accessibilityLabel="Duplicar lista"
+        accessibilityState={{ disabled: disabled || busy, busy }} disabled={disabled || busy} onPress={() => void duplicate()}
         style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: Spacing.two }}>
         <Text style={{ color: colors.actionPrimary }}>{busy ? 'Duplicando…' : 'Duplicar'}</Text>
       </Pressable>}
-    {resolution && <Modal visible onRequestClose={cancel} statusBarTranslucent navigationBarTranslucent>
+    {resolution && <Modal visible accessibilityViewIsModal onRequestClose={cancel} statusBarTranslucent navigationBarTranslucent>
       <SafeAreaProvider style={{ backgroundColor: colors.canvas }}>
         <SafeAreaView style={{ flex: 1, padding: Spacing.five, gap: Spacing.three }}>
           {current ? <FlatList key={current.id} keyboardShouldPersistTaps="handled" data={candidates}

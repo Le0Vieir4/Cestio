@@ -95,7 +95,7 @@ export function Choices<T extends string>({ options, value, onChange, label, tes
 export function ErrorMessage({ message, onRetry }: { message: string; onRetry?: () => void }) {
   const colors = useTheme();
   return (
-    <View accessibilityRole="alert" style={{ padding: Spacing.four, gap: Spacing.two,
+    <View accessibilityRole="alert" accessibilityLiveRegion="assertive" style={{ padding: Spacing.four, gap: Spacing.two,
       borderRadius: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.error }}>
       <Text selectable style={{ ...Typography.body, color: colors.error }}>{message}</Text>
       {onRetry && <ActionButton label="Tentar novamente" secondary onPress={onRetry} />}

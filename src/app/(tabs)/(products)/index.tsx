@@ -35,7 +35,7 @@ export default function ProductsScreen() {
         backgroundColor: colors.surface, borderRadius: 16, paddingLeft: Spacing.four,
         borderWidth: 1, borderColor: colors.borderStrong }}>
         <ShoppingIcon name="search" color={colors.textSecondary} />
-        <TextInput accessibilityLabel="Buscar produto" placeholder="Buscar por nome ou marca"
+        <TextInput accessibilityRole="search" accessibilityLabel="Buscar produto" placeholder="Buscar por nome ou marca"
           placeholderTextColor={colors.textSecondary} value={query} onChangeText={setQuery}
           returnKeyType="search" style={{ flex: 1, minHeight: 50, fontSize: 16, color: colors.textPrimary }} />
         {!!query && <Pressable accessibilityRole="button" accessibilityLabel="Limpar busca" onPress={() => setQuery('')}

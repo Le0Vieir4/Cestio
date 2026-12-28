@@ -74,14 +74,14 @@ export default function ListScreen() {
       </Pressable> }} />
     {showActions && <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around',
       paddingHorizontal: Spacing.two, backgroundColor: colors.surface }}>
-      <Pressable accessibilityRole="button" onPress={() => {
+       <Pressable accessibilityRole="button" accessibilityLabel="Editar lista" onPress={() => {
         setShowActions(false);
         router.push({ pathname: '/new-list', params: { id } });
       }} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: Spacing.two }}>
         <Text style={{ ...Typography.label, color: colors.actionPrimary }}>Editar lista</Text>
       </Pressable>
       <DuplicateList id={id} items={items} disabled={busy} />
-      <Pressable accessibilityRole="button" onPress={remove}
+       <Pressable accessibilityRole="button" accessibilityLabel="Excluir lista" onPress={remove}
         style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: Spacing.two }}>
         <Text style={{ ...Typography.label, color: colors.error }}>Excluir</Text>
       </Pressable>
