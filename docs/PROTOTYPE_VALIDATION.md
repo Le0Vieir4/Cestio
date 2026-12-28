@@ -16,6 +16,10 @@ Preview build `3473d34a-fa2f-4c35-8a7c-ae30c59db797` finished on EAS and was ins
 
 TalkBack was enabled temporarily and the History screen exposed readable headings, monetary amount, empty-state copy, navigation labels and the “Voltar ao início” action in the accessibility tree. The device accessibility service and network settings were restored afterwards. This is a smoke pass, not a full TalkBack traversal: interactive month controls, catalog search, text fields, checkout and backup picker still need focused announcements and keyboard testing.
 
+## Accessibility implementation increment — December 28, 2026
+
+Shared controls now expose assertive error announcements, explicit search semantics, radio-group semantics, disabled/busy states for duplicate actions, modal isolation for archived-product resolution, and labels for list edit/delete/duplicate actions. TypeScript, ESLint, 26 database tests and Expo Doctor 20/20 passed. On the development client, the Android accessibility tree exposed the History month controls as buttons, navigation tabs as labeled controls, the empty-state action, headings and the monetary amount. Full TalkBack traversal and keyboard testing remain open.
+
 ## S07–S12 Android visual pass — December 27, 2026
 
 Using an isolated SQLite fixture on the physical Android 17 / 2510DPC44G device in Expo Go, verified the dark theme for checkout price review, copied-price editing, bulk confirmation, pending-item finalization confirmation, read-only purchase history, active/archived catalog filtering and Settings backup/help rows. Verified the light theme on Home with monthly total, draft amount, new-list CTA and bottom navigation. The fixture was removed and the app database name restored to `cestio.db`.
