@@ -16,6 +16,7 @@ Status: internal preparation only. Cestio is not published, submitted, or distri
 | Clean install | Passed | Preview APK showed first-launch tutorial; dismissal survived cold relaunch |
 | v1-to-v2 migration | Passed | Synthetic v1 database migrated on-device to user_version 2 with records preserved |
 | Accessibility semantics | Incremental pass | Roles, labels, states, error announcements and modal isolation implemented |
+| Screenshot evidence | Initial set captured | Fictional-data Home, active-list, Catalog, History, Settings and checkout/review captures |
 | Full TalkBack traversal | Open | Home, catalog, checkout, text entry and backup need a spoken traversal |
 | Release-like acceptance matrix | In progress | Remaining focused accessibility and clean-install checks |
 
@@ -37,7 +38,7 @@ Google Play's current requirement for new apps and updates is Android 16 / API 3
 
 1. Complete human-assisted TalkBack speech and focus-order traversal.
 2. Validate keyboard, Android Back and safe-area behavior on form-heavy flows.
-3. Produce fictional-data screenshots in both themes and at representative text scale.
+3. Complete light-theme variants and large-font screenshot captures.
 4. Review and approve the privacy policy and Play Data Safety declaration.
 5. Build and test a production-like AAB only after explicit authorization.
 
