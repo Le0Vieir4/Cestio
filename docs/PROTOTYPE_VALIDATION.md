@@ -34,6 +34,12 @@ Using preview build `3473d34a` on the same physical device, a new local list was
 
 Reusable form fields now expose an explicit Android text role and an example hint when a placeholder exists. The backup review modal now declares modal accessibility isolation so TalkBack does not traverse the Settings screen behind it. TypeScript, ESLint and 26 database tests passed; Expo Doctor remains the previously recorded 20/20. Device traversal of the updated bundle is still required.
 
+## Clean install and v1-to-v2 migration pass — December 28, 2026
+
+After clearing the synthetic test data and installing preview build `3473d34a`, the first launch opened the tutorial with “Criar primeira lista” and “Pular”; no database error screen appeared. Skipping the tutorial persisted through a force-stop and cold relaunch, which opened the application without showing onboarding again.
+
+For migration, a synthetic schema-v1 `cestio.db` containing a product, draft list and item was placed in Expo SQLite's Android storage location (`files/SQLite/cestio.db`) through a debuggable test build, then the preview build was installed over it without clearing data. The app initialized successfully; inspecting the live database including its WAL showed `PRAGMA user_version = 2`, the v1 list `Lista v1 migrada` still present, and onboarding `dismissed = 1`. This confirms the physical v1-to-v2 migration preserved records and completed the onboarding migration. The fixture was then cleared and the preview app was left on a clean, post-tutorial state.
+
 ## S07–S12 Android visual pass — December 27, 2026
 
 Using an isolated SQLite fixture on the physical Android 17 / 2510DPC44G device in Expo Go, verified the dark theme for checkout price review, copied-price editing, bulk confirmation, pending-item finalization confirmation, read-only purchase history, active/archived catalog filtering and Settings backup/help rows. Verified the light theme on Home with monthly total, draft amount, new-list CTA and bottom navigation. The fixture was removed and the app database name restored to `cestio.db`.

@@ -48,8 +48,8 @@ Functional prototype evidence: list creation/editing, hybrid product registratio
 
 ## Phase 5 — Validation and release
 
-- [ ] Test on Android devices, offline and under unexpected termination.
-- [ ] Test migrations and restoration.
+- [x] Test on Android devices, offline and under unexpected termination.
+- [x] Test migrations and restoration.
 - [ ] Prepare icon, screenshots, description and privacy policy.
 - [ ] Verify current Play Console requirements, target API, required testing, signing and data safety declaration.
 - [ ] Generate production build and distribute through a testing track before release.
