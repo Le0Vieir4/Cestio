@@ -54,6 +54,8 @@ Functional prototype evidence: list creation/editing, hybrid product registratio
 - [ ] Verify current Play Console requirements, target API, required testing, signing and data safety declaration.
 - [ ] Generate production build and distribute through a testing track before release.
 
+Release preparation is tracked in [Release readiness](RELEASE_READINESS.md); the privacy document is currently a non-publishable [draft](PRIVACY_POLICY_DRAFT.md).
+
 ## Acceptance matrix
 
 | Case | Expected result |
