@@ -12,10 +12,15 @@ These are internal evidence captures from the physical Android 17 / 2510DPC44G d
 | `assets/release/screenshots/history-dark.png` | Monthly purchase history and empty/history summary state in dark theme |
 | `assets/release/screenshots/settings-dark.png` | Settings, backup controls and privacy warning copy in dark theme |
 | `assets/release/screenshots/checkout-review-dark.png` | Checkout review with planned, cart and pending-item totals in dark theme |
+| `assets/release/screenshots/catalog-light.png` | Catalog search, active filter and fictional products in light theme |
+| `assets/release/screenshots/history-light.png` | Monthly purchase history and empty/history summary state in light theme |
+| `assets/release/screenshots/settings-light.png` | Settings, backup controls and privacy warning copy in light theme |
+| `assets/release/screenshots/checkout-review-light.png` | Checkout review and item price editor in light theme |
+| `assets/release/screenshots/home-large.png` | Home at Android font scale 1.3 with list progress and primary action |
+| `assets/release/screenshots/active-list-large.png` | Active list at Android font scale 1.3 with wrapped labels and reachable controls |
 
 ## Remaining screenshot work
 
-- Capture light-theme History, checkout/review and Settings variants.
-- Capture representative large-font screenshots.
+- Review crop, status-bar treatment and store-specific dimensions.
 - Crop or frame the device captures consistently without hiding native Android behavior.
 - Review pt-BR copy and fictional records before any listing use.
