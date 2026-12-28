@@ -10,6 +10,12 @@ Added the SDK-compatible `expo-dev-client` package and built an Android developm
 
 Remaining native acceptance: cold start without Metro, light-theme native build, TalkBack, process interruption, backup external-file round trip and release-like build. The build was internal development only; nothing was submitted or published.
 
+## Preview build cold-start and offline pass — December 28, 2026
+
+Preview build `3473d34a-fa2f-4c35-8a7c-ae30c59db797` finished on EAS and was installed on the physical 2510DPC44G device. After removing ADB reverse connections and stopping Metro, a forced cold launch opened the packaged app directly in `MainActivity`—not the development launcher. The app rendered History with no network and no runtime/render error. Wi-Fi and mobile data were disabled during a second force-stop/relaunch; the local SQLite-backed screen still opened and displayed its empty-month state. The installed preview target SDK is 36.
+
+TalkBack was enabled temporarily and the History screen exposed readable headings, monetary amount, empty-state copy, navigation labels and the “Voltar ao início” action in the accessibility tree. The device accessibility service and network settings were restored afterwards. This is a smoke pass, not a full TalkBack traversal: interactive month controls, catalog search, text fields, checkout and backup picker still need focused announcements and keyboard testing.
+
 ## S07–S12 Android visual pass — December 27, 2026
 
 Using an isolated SQLite fixture on the physical Android 17 / 2510DPC44G device in Expo Go, verified the dark theme for checkout price review, copied-price editing, bulk confirmation, pending-item finalization confirmation, read-only purchase history, active/archived catalog filtering and Settings backup/help rows. Verified the light theme on Home with monthly total, draft amount, new-list CTA and bottom navigation. The fixture was removed and the app database name restored to `cestio.db`.
